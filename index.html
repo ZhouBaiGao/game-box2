@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>乐玩游戏盒 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+ --bg:#f7f3fb;--card:#fff;--ink:#2f2440;--ink2:#6b5a80;--dim:#a394b5;
+ --pri:#7b5bd6;--pri2:#b06ad6;--ok:#2f9c62;--warn:#d97706;
+ --line:rgba(120,90,160,.12);--shadow:0 8px 22px rgba(120,90,160,.13);
+}
+html,body{height:100%}
+body{font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+.app{position:fixed;inset:0;display:flex;flex-direction:column}
+.hd{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hd h1{font-size:20px;letter-spacing:-.4px}
+.hd h1 em{font-style:normal;background:linear-gradient(100deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hd .who{font-size:11.5px;color:var(--dim);display:flex;gap:6px;align-items:center}
+.hd .coin{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-weight:800;font-size:11.5px;color:#8a5a1c;box-shadow:var(--shadow)}
+.main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px 84px}
+.tabs{position:absolute;left:10px;right:10px;bottom:8px;height:58px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-radius:20px;display:flex;box-shadow:0 10px 28px rgba(110,80,150,.18);border:1px solid rgba(255,255,255,.9)}
+.tabs button{flex:1;border:0;background:none;font:inherit;font-size:13px;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border-radius:18px;transition:.18s}
+.tabs button i{font-style:normal;font-size:19px}
+.tabs button.on{color:var(--pri);font-weight:900;background:linear-gradient(180deg,#f3ecff,#fff)}
+.sec{margin:16px 2px 8px;display:flex;flex-direction:column;gap:2px}
+.sec b{font-size:15.5px}
+.sec span{font-size:11.5px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{position:relative;background:var(--card);border-radius:18px;padding:12px;min-height:108px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;box-shadow:var(--shadow);cursor:pointer;overflow:hidden;border:1px solid rgba(255,255,255,.9);transition:transform .15s}
+.card:active{transform:scale(.975)}
+.card .emo{position:absolute;right:6px;top:4px;font-size:34px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.10))}
+.card .tag{position:absolute;left:10px;top:9px;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(123,91,214,.1);color:#6a4fb6}
+.card .nm{font-size:14.5px;font-weight:900}
+.card .ds{font-size:10.5px;color:var(--ink2);opacity:.85}
+.card .bt{position:absolute;right:9px;bottom:8px;font-size:9.5px;font-weight:800;color:var(--ok);background:rgba(47,156,98,.1);padding:2px 6px;border-radius:99px}
+.g1{background:linear-gradient(150deg,#fff6ec,#ffe6d6)}
+.g2{background:linear-gradient(150deg,#f0f5ff,#dfe9ff)}
+.g3{background:linear-gradient(150deg,#f7f0ff,#eadcff)}
+.g4{background:linear-gradient(150deg,#effbf4,#d9f4e4)}
+.g5{background:linear-gradient(150deg,#fff0f6,#ffe1ee)}
+.g6{background:linear-gradient(150deg,#f2fff9,#d8f6ef)}
+.stage{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+.stage.on{display:flex}
+.shd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.85)}
+.shd button{border:0;background:#fff;box-shadow:var(--shadow);border-radius:12px;width:34px;height:34px;font-size:16px;color:var(--pri);cursor:pointer}
+.shd b{font-size:15.5px}
+.shd em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--dim)}
+.sbody{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+canvas{display:block;touch-action:none;max-width:100%;border-radius:16px;box-shadow:var(--shadow)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:0;border-radius:14px;padding:10px 16px;font:inherit;font-size:13px;font-weight:900;background:#fff;color:var(--pri);box-shadow:var(--shadow);cursor:pointer}
+.btn.pri{background:linear-gradient(100deg,var(--pri),var(--pri2));color:#fff}
+.btn.ghost{background:rgba(255,255,255,.7)}
+.btn:active{transform:scale(.97)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 10px;margin:0 6px 6px 0;box-shadow:var(--shadow)}
+.panel{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.panel h3{font-size:14px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;background:#fbf9ff;color:var(--ink);outline:none}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:11px 12px;box-shadow:var(--shadow);font-size:13px;cursor:pointer}
+.item i{font-style:normal;font-size:17px}
+.item em{margin-left:auto;font-style:normal;color:var(--dim);font-size:11.5px}
+.note{font-size:11px;color:var(--dim);line-height:1.6;margin-top:8px}
+.tip{font-size:12px;color:var(--ink2);line-height:1.7;margin:8px 0}
+.mask{position:fixed;inset:0;background:rgba(28,18,40,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.mask.on{display:flex}
+.dlg{background:#fff;border-radius:20px;padding:18px;max-width:340px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.dlg h2{font-size:17px;margin-bottom:8px}
+.dlg p{font-size:12.5px;color:var(--ink2);line-height:1.7;white-space:pre-wrap}
+.dlg .bar{margin-top:14px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(10px);background:rgba(40,28,56,.92);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:99px;opacity:0;transition:.25s;z-index:30;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv b{color:var(--ink);font-weight:800}
+.rankline{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:8px 2px;border-bottom:1px dashed var(--line)}
+.rankline .no{width:22px;font-weight:900;color:var(--pri)}
+.rankline .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rankline .sc{font-weight:900;color:var(--ok)}
+.padwrap{margin-top:12px;display:flex;justify-content:center}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px;justify-content:center}
+.dpad button{border:0;border-radius:16px;background:#fff;box-shadow:var(--shadow);font-size:20px;color:var(--pri);font-weight:900;cursor:pointer}
+.dpad button:active{background:#efe6ff;transform:scale(.96)}
+.dpad button.mid{background:transparent;box-shadow:none;color:var(--dim);font-size:14px}
+.dpad button[data-d="0,-1"]{grid-area:1/2}
+.dpad button[data-d="-1,0"]{grid-area:2/1}
+.dpad button[data-d="0,0"]{grid-area:2/2}
+.dpad button[data-d="1,0"]{grid-area:2/3}
+.dpad button[data-d="0,1"]{grid-area:3/2}
+.stick{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#efe8f8);box-shadow:var(--shadow);position:relative;touch-action:none;display:flex;align-items:center;justify-content:center}
+.stick .knob{width:60px;height:60px;border-radius:50%;background:linear-gradient(140deg,var(--pri),var(--pri2));box-shadow:0 6px 14px rgba(110,70,160,.35);transition:transform .06s linear}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hd">
+    <h1>乐玩<em>游戏盒</em> 2</h1>
+    <div class="who"><span class="coin">🪙 <b id="hdCoin">0</b></span><span id="hdNick">玩家</span></div>
+  </div>
+  <div class="main" id="homeMain"></div>
+  <div class="tabs">
+    <button id="tabGame" class="on"><i>🎮</i>游戏</button>
+    <button id="tabMe"><i>👤</i>我的</button>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="shd"><button id="stageBack">‹</button><b id="stageTitle">游戏</b><em id="stageInfo"></em></div>
+  <div class="sbody" id="stageBody"></div>
+</div>
+
+<div class="mask" id="mask"><div class="dlg"><h2 id="dlgT">提示</h2><p id="dlgB"></p><div class="bar"><button class="btn ghost" id="dlgCancel">取消</button><button class="btn pri" id="dlgOk">好</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ============ 基础工具 ============ */
+var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+           set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+var NICK_KEY = 'lb2_nick', COIN_KEY = 'lb2_coin', EARN_KEY = 'lb2_earn', BADGE_KEY = 'lb2_badge';
+var DAILY_CAP = 200, COIN_PER_GAME = 20;
+
+var toastEl = document.getElementById('toast');
+var toastTimer = null;
+function toast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 1800);
+}
+
+var mask = document.getElementById('mask');
+document.getElementById('dlgCancel').onclick = function () { mask.classList.remove('on'); };
+document.getElementById('dlgOk').onclick = function () { mask.classList.remove('on'); };
+function alertBox(title, body, okText) {
+  document.getElementById('dlgT').textContent = title;
+  document.getElementById('dlgB').textContent = body;
+  document.getElementById('dlgOk').textContent = okText || '好';
+  document.getElementById('dlgCancel').style.display = 'none';
+  mask.classList.add('on');
+}
+function askBox(title, body, onOk) {
+  document.getElementById('dlgT').textContent = title;
+  document.getElementById('dlgB').textContent = body;
+  document.getElementById('dlgOk').textContent = '确定';
+  document.getElementById('dlgCancel').style.display = '';
+  mask.classList.add('on');
+  document.getElementById('dlgOk').onclick = function () { mask.classList.remove('on'); onOk && onOk(); };
+}
+
+/* ============ 昵称 / 金币 ============ */
+var NICK = LS.get(NICK_KEY, '');
+function nick() { return NICK || '玩家'; }
+function setNick(n) { NICK = n; LS.set(NICK_KEY, n); document.getElementById('hdNick').textContent = n; }
+
+function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function coin() { return LS.get(COIN_KEY, 0); }
+function addCoin(n) {
+  var pm = padMode() === 'stick' ? '摇杆' : '十字键';
+  var e = LS.get(EARN_KEY, { day: '', n: 0 });
+  if (e.day !== today()) e = { day: today(), n: 0 };
+  var room = DAILY_CAP - e.n;
+  if (room <= 0) { toast('今天金币已到上限 ' + DAILY_CAP); return 0; }
+  var give = Math.min(n, room);
+  LS.set(COIN_KEY, coin() + give); LS.set(EARN_KEY, { day: e.day, n: e.n + give });
+  paintCoin();
+  return give;
+}
+function paintCoin() { document.getElementById('hdCoin').textContent = coin(); }
+
+/* ============ 最高分 ============ */
+function bestOf(id) { return LS.get('lb2_best_' + id, 0); }
+function saveBest(id, v) {
+  var b = bestOf(id);
+  if (v > b) { LS.set('lb2_best_' + id, v); return true; }
+  return false;
+}
+
+/* ============ 全国榜（Supabase） ============ */
+var SB = { url: 'https://uxjeidfmbzdupwavhsyx.supabase.co', key: 'sb_publishable_e0US2MSAsY7nhZmCu5qmag_4RY47f1M' };
+function sbHead(extra) {
+  var h = { 'apikey': SB.key, 'Authorization': 'Bearer ' + SB.key, 'Content-Type': 'application/json' };
+  for (var k in (extra || {})) h[k] = extra[k];
+  return h;
+}
+function submitScore(game, score) {
+  if (!NICK || !score) return;
+  try {
+    fetch(SB.url + '/rest/v1/scores', {
+      method: 'POST', headers: sbHead({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ nick: NICK, game: game, sec: score })
+    }).catch(function () {});
+  } catch (e) {}
+}
+function fetchRank(game) {
+  return fetch(SB.url + '/rest/v1/scores?select=nick,sec,created_at&game=eq.' + encodeURIComponent(game) + '&order=sec.desc&limit=30', { headers: sbHead() })
+    .then(function (r) { return r.ok ? r.json() : []; });
+}
+
+/* ============ 游戏注册 ============ */
+var GAMES = [];
+function reg(g) { GAMES.push(g); }
+
+var stage = document.getElementById('stage');
+var stageTitle = document.getElementById('stageTitle');
+var stageInfo = document.getElementById('stageInfo');
+var stageBody = document.getElementById('stageBody');
+var currentGame = null, timers = [];
+
+function clearTimers() {
+  timers.forEach(function (t) { clearInterval(t); clearTimeout(t); });
+  timers = [];
+}
+
+function openGame(id) {
+  var g = GAMES.filter(function (x) { return x.id === id; })[0];
+  if (!g) return;
+  clearTimers();
+  stageBody.innerHTML = '';
+  currentGame = g;
+  stageTitle.textContent = g.name;
+  stageInfo.textContent = '';
+  stage.classList.add('on');
+  var mounted = null;
+  var ctx = {
+    body: stageBody,
+    game: g.id,
+    info: function (t) { stageInfo.textContent = t; },
+    best: function () { return bestOf(g.id); },
+    score: function (v) {
+      var isNew = saveBest(g.id, v);
+      if (!isNew && v <= 0) return;
+      submitScore(g.id, v);
+      if (isNew) toast('新纪录 ' + v);
+    },
+    coin: function (n) { var got = addCoin(n == null ? COIN_PER_GAME : n); if (got) toast('+ ' + got + ' 金币'); },
+    notify: toast,
+    timer: function (fn, ms) { var t = setInterval(fn, ms); timers.push(t); return t; },
+    stopTimers: function () { clearTimers(); }
+  };
+  try { mounted = g.start(ctx); } catch (e) {
+    stageBody.innerHTML = '<div class="panel"><h3>打开失败</h3><p class="note">' + e.message + '</p></div>';
+  }
+}
+
+document.getElementById('stageBack').onclick = function () {
+  clearTimers();
+  stage.classList.remove('on');
+  currentGame = null;
+  renderHome();
+};
+
+/* ============ 首页 / 我的 ============ */
+var homeMain = document.getElementById('homeMain');
+var tabGame = document.getElementById('tabGame'), tabMe = document.getElementById('tabMe');
+var view = 'home';
+
+function renderHome() {
+  view = 'home';
+  tabGame.classList.add('on'); tabMe.classList.remove('on');
+  var groups = {};
+  GAMES.forEach(function (g) { (groups[g.tag] = groups[g.tag] || []).push(g); });
+  var html = '';
+  var order = ['棋类', '模拟经营', '生存', '休闲', '街机', '益智'];
+  order.forEach(function (t) {
+    if (!groups[t]) return;
+    html += '<div class="sec"><b>' + t + '</b><span>' + groups[t].length + ' 款 · 全部离线可玩 · 无广告</span></div><div class="grid">';
+    groups[t].forEach(function (g, i) {
+      html += '<div class="card g' + ((i % 6) + 1) + '" data-g="' + g.id + '">' +
+        '<span class="tag">' + g.tag + '</span><span class="emo">' + g.emo + '</span>' +
+        '<span class="nm">' + g.name + '</span><span class="ds">' + g.desc + '</span>' +
+        (bestOf(g.id) ? '<span class="bt">最高 ' + bestOf(g.id) + '</span>' : '') + '</div>';
+    });
+    html += '</div>';
+  });
+  html += '<div class="note">共 ' + GAMES.length + ' 款游戏，全部本地运行：不登录、不弹广告、断网也能玩。分数只上传「昵称 + 分数 + 游戏名」。</div>';
+  html += '<div style="height:14px"></div>';
+  homeMain.innerHTML = html;
+  Array.prototype.forEach.call(homeMain.querySelectorAll('.card'), function (c) {
+    c.onclick = function () { openGame(c.getAttribute('data-g')); };
+  });
+  homeMain.scrollTop = 0;
+}
+
+function renderMe() {
+  view = 'me';
+  tabMe.classList.add('on'); tabGame.classList.remove('on');
+  var pm = padMode() === 'stick' ? '摇杆' : '十字键';
+  var e = LS.get(EARN_KEY, { day: '', n: 0 });
+  if (e.day !== today()) e = { day: today(), n: 0 };
+  var html = '';
+  html += '<div class="panel"><h3>账号</h3><div class="row"><input id="nickIn" maxlength="10" placeholder="2-10 字昵称，只存本机"></div>' +
+          '<div class="note">昵称只存在这台设备；上榜时会把昵称、分数、游戏名发到全国榜。</div></div>';
+  html += '<div class="panel"><h3>金币</h3><div class="kv"><span>当前</span><b>🪙 ' + coin() + '</b></div>' +
+          '<div class="kv"><span>今日已赚</span><b>' + e.n + ' / ' + DAILY_CAP + '</b></div>' +
+          '<div class="kv"><span>每完成一局</span><b>+' + COIN_PER_GAME + '</b></div>' +
+          '<div class="note">金币纯本地数字，不消费、不抽奖、不广告。</div></div>';
+  html += '<div class="panel"><h3>更多</h3><div class="list">' +
+          '<div class="item" data-me="rank"><i>🏆</i>全国排行榜<em>›</em></div>' +
+          '<div class="item" data-me="best"><i>📊</i>我的最高分<em>›</em></div>' +
+          '<div class="item" data-me="fb"><i>💬</i>意见反馈<em>›</em></div>' +
+          '<div class="item" data-me="pv"><i>🔒</i>隐私政策<em>›</em></div>' +
+          '<div class="item" data-me="pad"><i>🕹️</i>控制方式<em id="padNow">十字键</em></div>' +
+          '</div></div>';
+  html += '<div class="note">乐玩游戏盒 2 · 版本 2.0.0 · 单文件离线版<br>不申请通讯录、位置、相机等任何权限。</div>';
+  homeMain.innerHTML = html;
+  var ni = document.getElementById('nickIn');
+  ni.value = NICK;
+  ni.oninput = function () { setNick(ni.value.trim()); };
+  Array.prototype.forEach.call(homeMain.querySelectorAll('[data-me]'), function (it) {
+    it.onclick = function () {
+      var k = it.getAttribute('data-me');
+      if (k === 'rank') renderRank();
+      else if (k === 'best') renderBest();
+      else if (k === 'fb') openFeedback();
+      else if (k === 'pv') showPrivacy();
+      else if (k === 'pad') choosePad();
+    };
+  });
+}
+
+function renderBest() {
+  var rows = GAMES.map(function (g) { return { n: g.name, e: g.emo, v: bestOf(g.id) }; })
+    .filter(function (r) { return r.v > 0; }).sort(function (a, b) { return b.v - a.v; });
+  var html = '<div class="sec"><b>我的最高分</b><span>只在本机记录</span></div><div class="panel">';
+  if (!rows.length) html += '<div class="note">还没有记录，去玩一局吧。</div>';
+  rows.forEach(function (r) { html += '<div class="kv"><span>' + r.e + ' ' + r.n + '</span><b>' + r.v + '</b></div>'; });
+  html += '</div><div class="bar"><button class="btn" id="bkHome">返回游戏</button></div>';
+  homeMain.innerHTML = html;
+  document.getElementById('bkHome').onclick = renderHome;
+}
+
+function renderRank() {
+  var html = '<div class="sec"><b>全国排行榜</b><span>联网读取云端成绩，可离线玩</span></div>';
+  html += '<div class="panel"><div class="row"><select id="rkGame" style="flex:1;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:13px;background:#fbf9ff">';
+  GAMES.forEach(function (g) { html += '<option value="' + g.id + '">' + g.emo + ' ' + g.name + '</option>'; });
+  html += '</select><button class="btn pri" id="rkLoad">刷新</button></div><div id="rkList" class="note">点刷新读取</div></div>';
+  html += '<div class="bar"><button class="btn" id="bkHome2">返回游戏</button></div>';
+  homeMain.innerHTML = html;
+  document.getElementById('bkHome2').onclick = renderHome;
+  function load() {
+    var sel = document.getElementById('rkGame').value;
+    var box = document.getElementById('rkList');
+    box.innerHTML = '读取中…';
+    fetchRank(sel).then(function (a) {
+      if (!a || !a.length) { box.innerHTML = '这个游戏还没有云端记录。'; return; }
+      var html2 = '';
+      a.forEach(function (x, i) {
+        html2 += '<div class="rankline"><span class="no">' + (i + 1) + '</span><span class="nm">' + (x.nick || '匿名') + '</span><span class="sc">' + x.sec + '</span></div>';
+      });
+      box.innerHTML = html2;
+    }).catch(function () { box.innerHTML = '读取失败：可能没网或被墙。'; });
+  }
+  document.getElementById('rkLoad').onclick = load;
+  document.getElementById('rkGame').onchange = load;
+  load();
+}
+
+function openFeedback() {
+  homeMain.innerHTML = '<div class="sec"><b>意见反馈</b><span>会发到作者的管理台</span></div>' +
+    '<div class="panel"><div class="row"><input id="fbIn" placeholder="写清楚遇到什么问题"></div>' +
+    '<div class="bar"><button class="btn pri" id="fbSend">发送</button><button class="btn" id="fbBack">返回</button></div>' +
+    '<div class="note">发送时带上昵称；不收集手机号、位置等信息。</div></div>';
+  document.getElementById('fbBack').onclick = renderMe;
+  document.getElementById('fbSend').onclick = function () {
+    var t = document.getElementById('fbIn').value.trim();
+    if (t.length < 4) { toast('多写几个字'); return; }
+    fetch(SB.url + '/rest/v1/scores', {
+      method: 'POST', headers: sbHead({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ nick: '投诉|' + nick(), game: t.slice(0, 300), sec: 0 })
+    }).then(function () { toast('已发送，谢谢'); renderMe(); })
+      .catch(function () { toast('发送失败，检查网络'); });
+  };
+}
+
+function choosePad() {
+  var now = padMode();
+  homeMain.innerHTML = '<div class="sec"><b>控制方式</b><span>对贪吃蛇、迷宫、推箱子这类方向操作生效</span></div>' +
+    '<div class="panel"><div class="list">' +
+    '<div class="item" id="padKeys"><i>⬆️</i>传统十字键（上下左右）<em>' + (now === 'keys' ? '✓ 当前' : '') + '</em></div>' +
+    '<div class="item" id="padStick"><i>🕹️</i>虚拟摇杆<em>' + (now === 'stick' ? '✓ 当前' : '') + '</em></div>' +
+    '</div><div class="note">改完立刻生效；没进过的游戏下次打开就是新模式。</div>' +
+    '<div class="bar"><button class="btn" id="padBack">返回</button></div></div>';
+  document.getElementById('padKeys').onclick = function () { setPadMode('keys'); choosePad(); };
+  document.getElementById('padStick').onclick = function () { setPadMode('stick'); choosePad(); };
+  document.getElementById('padBack').onclick = renderMe;
+}
+
+function showPrivacy() {
+  alertBox('隐私政策', '本应用是单文件离线游戏合集：\n· 不申请任何安卓权限（仅声明联网，用于可选排行榜）\n· 不收集姓名、手机号、位置、通讯录、相册\n· 只在设备本地保存：昵称、金币、各游戏最高分\n· 点击全国榜或反馈时，会上传「昵称 + 分数 + 游戏名」\n· 无广告 SDK、无统计 SDK、无第三方追踪', '知道了');
+}
+
+tabGame.onclick = renderHome;
+tabMe.onclick = function () { if (view !== 'me') renderMe(); };
+
+/* ============ 通用小部件 ============ */
+function canvasIn(body, w, h) {
+  var c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  c.style.width = '100%';
+  body.appendChild(c);
+  return c;
+}
+function mkBtn(text, cls, fn) {
+  var b = document.createElement('button');
+  b.className = 'btn ' + (cls || '');
+  b.textContent = text;
+  b.onclick = fn;
+  return b;
+}
+function barBox(body) {
+  var d = document.createElement('div');
+  d.className = 'bar';
+  body.appendChild(d);
+  return d;
+}
+function noteBox(body, text) {
+  var p = document.createElement('div');
+  p.className = 'note';
+  p.textContent = text;
+  body.appendChild(p);
+  return p;
+}
+</script>
+<script>
+/* ============ 棋类：五子棋 ============ */
+reg({ id: 'gomoku', name: '五子棋', emo: '⚫', tag: '棋类', desc: '15 路棋盘，人机对战',
+  start: function (ctx) {
+    var N = 15, b = ctx.body;
+    var size = Math.min(360, window.innerWidth - 40), gap = size / (N + 1), pad = gap;
+    var cv = canvasIn(b, size, size), g = cv.getContext('2d');
+    var board = [], win = false, last = null;
+    for (var i = 0; i < N * N; i++) board.push(0);
+    var tip = noteBox(b, '你执黑先行，五子连珠即赢。');
+
+    function draw() {
+      g.fillStyle = '#fdf7ea'; g.fillRect(0, 0, size, size);
+      g.strokeStyle = 'rgba(150,120,80,.45)'; g.lineWidth = 1;
+      for (var i = 0; i < N; i++) {
+        g.beginPath(); g.moveTo(pad, pad + i * gap); g.lineTo(pad + (N - 1) * gap, pad + i * gap); g.stroke();
+        g.beginPath(); g.moveTo(pad + i * gap, pad); g.lineTo(pad + i * gap, pad + (N - 1) * gap); g.stroke();
+      }
+      for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+        var v = board[y * N + x]; if (!v) continue;
+        var cx = pad + x * gap, cy = pad + y * gap;
+        g.beginPath(); g.arc(cx, cy, gap * 0.42, 0, 7);
+        g.fillStyle = v === 1 ? '#2b2b33' : '#f4f4f8';
+        g.fill(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1; g.stroke();
+      }
+      if (last) {
+        g.strokeStyle = '#d1652a'; g.lineWidth = 2;
+        g.beginPath(); g.arc(pad + (last[0]) * gap, pad + (last[1]) * gap, gap * 0.55, 0, 7); g.stroke();
+      }
+    }
+    function five(x, y, c) {
+      var dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+      for (var d = 0; d < 4; d++) {
+        var cnt = 1;
+        for (var s = -1; s <= 1; s += 2) {
+          var dx = dirs[d][0] * s, dy = dirs[d][1] * s, nx = x + dx, ny = y + dy;
+          while (nx >= 0 && ny >= 0 && nx < N && ny < N && board[ny * N + nx] === c) { cnt++; nx += dx; ny += dy; }
+        }
+        if (cnt >= 5) return true;
+      }
+      return false;
+    }
+    function lineScore(x, y, c, dx, dy) {
+      var s = 0, cnt = 0;
+      for (var k = 1; k <= 4; k++) { var nx = x + dx * k, ny = y + dy * k; if (nx < 0 || ny < 0 || nx >= N || ny >= N || board[ny * N + nx] !== c) break; cnt++; }
+      for (var k2 = 1; k2 <= 4; k2++) { var mx = x - dx * k2, my = y - dy * k2; if (mx < 0 || my < 0 || mx >= N || my >= N || board[my * N + mx] !== c) break; cnt++; }
+      s += cnt >= 4 ? 1000 : cnt === 3 ? 120 : cnt === 2 ? 12 : cnt === 1 ? 2 : 0;
+      return s;
+    }
+    function ai() {
+      var dirs = [[1, 0], [0, 1], [1, 1], [1, -1]], bb = -1e9, bx = 7, by = 7;
+      for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+        if (board[y * N + x]) continue;
+        var near = false;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var nx = x + dx, ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < N && ny < N && board[ny * N + nx]) near = true;
+        }
+        if (!near) continue;
+        var mine = 0, theirs = 0;
+        for (var d = 0; d < 4; d++) {
+          mine += lineScore(x, y, 2, dirs[d][0], dirs[d][1]);
+          theirs += lineScore(x, y, 1, dirs[d][0], dirs[d][1]);
+        }
+        var sc = mine * 1.6 + theirs + Math.random() * 3 - Math.abs(x - 7) - Math.abs(y - 7);
+        if (sc > bb) { bb = sc; bx = x; by = y; }
+      }
+      return [bx, by];
+    }
+    function place(x, y, c) {
+      if (x < 0 || y < 0 || x >= N || y >= N || board[y * N + x]) return false;
+      board[y * N + x] = c; last = [x, y]; draw();
+      if (five(x, y, c)) {
+        win = true;
+        if (c === 1) { tip.textContent = '你赢了！'; ctx.coin(); ctx.score(Math.max(1, ctx.best() + 1)); }
+        else { tip.textContent = '电脑赢了，再来一局。'; }
+        return true;
+      }
+      return false;
+    }
+    cv.onclick = function (e) {
+      if (win) return;
+      var r = cv.getBoundingClientRect();
+      var x = Math.round(((e.clientX - r.left) / r.width * size - pad) / gap),
+          y = Math.round(((e.clientY - r.top) / r.height * size - pad) / gap);
+      if (place(x, y, 1)) return;
+      if (!board[y * N + x]) return;
+      setTimeout(function () { if (win) return; var m = ai(); place(m[0], m[1], 2); }, 60);
+    };
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开一局', 'pri', function () { board.fill(0); win = false; last = null; tip.textContent = '你执黑先行。'; draw(); }));
+    draw();
+  } });
+
+/* ============ 棋类：井字棋（完美 AI） ============ */
+reg({ id: 'tictactoe', name: '井字棋', emo: '⭕', tag: '棋类', desc: '3×3，AI 不会输',
+  start: function (ctx) {
+    var b = ctx.body, size = Math.min(330, window.innerWidth - 40);
+    var cv = canvasIn(b, size, size), g = cv.getContext('2d');
+    var s = ['', '', '', '', '', '', '', '', ''], over = false, turn = 1;
+    var tip = noteBox(b, '你执 X，先手。');
+    var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function winner(st) {
+      for (var i = 0; i < 8; i++) { var l = LINES[i]; if (st[l[0]] && st[l[0]] === st[l[1]] && st[l[1]] === st[l[2]]) return st[l[0]]; }
+      return st.every(function (v) { return v; }) ? 'draw' : '';
+    }
+    function draw() {
+      var c = size / 3;
+      g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+      g.strokeStyle = '#d8cbe8'; g.lineWidth = 2;
+      for (var i = 1; i < 3; i++) { g.beginPath(); g.moveTo(i * c, 0); g.lineTo(i * c, size); g.stroke(); g.beginPath(); g.moveTo(0, i * c); g.lineTo(size, i * c); g.stroke(); }
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (var i2 = 0; i2 < 9; i2++) {
+        var v = s[i2]; if (!v) continue;
+        var x = (i2 % 3) * c + c / 2, y = Math.floor(i2 / 3) * c + c / 2;
+        g.fillStyle = v === 'X' ? '#6a4fb6' : '#d16a9a'; g.font = 'bold ' + Math.round(c * 0.5) + 'px sans-serif';
+        g.fillText(v, x, y);
+      }
+    }
+    function minimax(st, p, depth) {
+      var w = winner(st);
+      if (w === 'O') return { sc: 10 - depth };
+      if (w === 'X') return { sc: depth - 10 };
+      if (w === 'draw') return { sc: 0 };
+      var best = { sc: p === 'O' ? -99 : 99, i: -1 };
+      for (var i = 0; i < 9; i++) {
+        if (st[i]) continue;
+        st[i] = p;
+        var r = minimax(st, p === 'O' ? 'X' : 'O', depth + 1);
+        st[i] = '';
+        if (p === 'O' ? r.sc > best.sc : r.sc < best.sc) best = { sc: r.sc, i: i };
+      }
+      return best;
+    }
+    function end(w) {
+      over = true;
+      if (w === 'X') { tip.textContent = '你赢了！'; ctx.coin(); ctx.score(10); }
+      else if (w === 'O') tip.textContent = '你输了，再来。';
+      else tip.textContent = '平局。';
+    }
+    function play(i) {
+      if (over || s[i] || turn !== 1) return;
+      s[i] = 'X'; draw();
+      var w = winner(s); if (w) { end(w); return; }
+      turn = 2;
+      setTimeout(function () {
+        var m = minimax(s.slice(), 'O', 0); if (m.i >= 0) s[m.i] = 'O'; draw();
+        var w2 = winner(s); if (w2) { end(w2); return; }
+        turn = 1;
+      }, 70);
+    }
+    cv.onclick = function (e) {
+      var r = cv.getBoundingClientRect(), c = size / 3;
+      var x = Math.floor((e.clientX - r.left) / r.width * size / c), y = Math.floor((e.clientY - r.top) / r.height * size / c);
+      play(y * 3 + x);
+    };
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () { s = ['','','','','','','','','']; over = false; turn = 1; tip.textContent = '你执 X，先手。'; draw(); }));
+    draw();
+  } });
+
+/* ============ 棋类：四子棋 ============ */
+reg({ id: 'connect4', name: '四子棋', emo: '🔴', tag: '棋类', desc: '7 列 6 行，四子连线',
+  start: function (ctx) {
+    var b = ctx.body, W = Math.min(360, window.innerWidth - 40), C = 7, R = 6, cell = W / C, H = cell * R;
+    var cv = canvasIn(b, W, H), g = cv.getContext('2d');
+    var grid = [], over = false, turn = 1;
+    for (var i = 0; i < C * R; i++) grid.push(0);
+    var tip = noteBox(b, '你执红，先手。点一列把它落下去。');
+    function draw() {
+      var h = [];
+      for (var y = 0; y < R; y++) for (var x = 0; x < C; x++) h.push(grid[y * C + x]);
+      g.fillStyle = '#eef1fb'; g.fillRect(0, 0, W, H);
+      for (var y2 = 0; y2 < R; y2++) for (var x2 = 0; x2 < C; x2++) {
+        var cx = x2 * cell + cell / 2, cy = y2 * cell + cell / 2, rr = cell * 0.38;
+        g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.strokeStyle = '#dbe0f2'; g.lineWidth = 2; g.stroke();
+        var v = h[y2 * C + x2]; if (!v) continue;
+        g.beginPath(); g.arc(cx, cy, rr * 0.92, 0, 7);
+        g.fillStyle = v === 1 ? '#e2553f' : '#e8bd2f'; g.fill();
+      }
+    }
+    function drop(col, p) {
+      for (var y = R - 1; y >= 0; y--) if (!grid[y * C + col]) { grid[y * C + col] = p; return y; }
+      return -1;
+    }
+    function four(p) {
+      var d = [[1,0],[0,1],[1,1],[1,-1]];
+      for (var y = 0; y < R; y++) for (var x = 0; x < C; x++) {
+        if (grid[y * C + x] !== p) continue;
+        for (var k = 0; k < 4; k++) {
+          var dx = d[k][0], dy = d[k][1], ok = true;
+          for (var i = 1; i < 4; i++) {
+            var nx = x + dx * i, ny = y + dy * i;
+            if (nx < 0 || ny < 0 || nx >= C || ny >= R || grid[ny * C + nx] !== p) { ok = false; break; }
+          }
+          if (ok) return true;
+        }
+      }
+      return false;
+    }
+    function aiPick() {
+      var bestC = 3, bestS = -1e9;
+      for (var c = 0; c < C; c++) {
+        if (grid[c]) continue;
+        var sc = 0, y = drop(c, 2);
+        if (y < 0) continue;
+        if (four(2)) { grid[y * C + c] = 0; return c; }
+        for (var c2 = 0; c2 < C; c2++) {
+          if (grid[c2]) continue;
+          var y2 = drop(c2, 1);
+          if (y2 >= 0) { if (four(1)) sc -= 500; grid[y2 * C + c2] = 0; }
+        }
+        grid[y * C + c] = 0;
+        sc += 10 - Math.abs(c - 3) + Math.random() * 5;
+        if (sc > bestS) { bestS = sc; bestC = c; }
+      }
+      return bestC;
+    }
+    function play(c) {
+      if (over) return;
+      var y = drop(c, 1);
+      if (y < 0) return;
+      draw();
+      if (four(1)) { over = true; tip.textContent = '你赢了！'; ctx.coin(); ctx.score(20); return; }
+      turn = 2;
+      setTimeout(function () {
+        var ac = aiPick(); var ay = drop(ac, 2); draw();
+        if (four(2)) { over = true; tip.textContent = '电脑赢了，再来。'; return; }
+        turn = 1;
+        if (grid.every(function (v) { return v; })) { over = true; tip.textContent = '棋盘满了，平局。'; }
+      }, 220);
+    }
+    cv.onclick = function (e) {
+      var r = cv.getBoundingClientRect();
+      var x = Math.floor((e.clientX - r.left) / r.width * W / cell);
+      play(Math.max(0, Math.min(C - 1, x)));
+    };
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () { grid.fill(0); over = false; turn = 1; tip.textContent = '你执红，先手。'; draw(); }));
+    draw();
+  } });
+
+/* ============ 棋类：黑白棋 ============ */
+reg({ id: 'reversi', name: '黑白棋', emo: '🖤', tag: '棋类', desc: '翻转吃子，最后比子数',
+  start: function (ctx) {
+    var b = ctx.body, N = 8, size = Math.min(340, window.innerWidth - 40), cell = size / N;
+    var cv = canvasIn(b, size, size), g = cv.getContext('2d');
+    var p = []; for (var i = 0; i < N * N; i++) p.push(0);
+    p[3 * N + 3] = 2; p[4 * N + 4] = 2; p[3 * N + 4] = 1; p[4 * N + 3] = 1;
+    var over = false, turn = 1;
+    var tip = noteBox(b, '你执黑。点高亮的格子落子。');
+    var DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+    function flips(c, r, who) {
+      if (p[r * N + c]) return [];
+      var out = [];
+      DIRS.forEach(function (d) {
+        var x = c + d[0], y = r + d[1], line = [];
+        while (x >= 0 && y >= 0 && x < N && y < N && p[y * N + x] === 3 - who) { line.push(y * N + x); x += d[0]; y += d[1]; }
+        if (line.length && x >= 0 && y >= 0 && x < N && y < N && p[y * N + x] === who) out.push.apply(out, line);
+      });
+      return out;
+    }
+    function moves(who) {
+      var m = [];
+      for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (flips(c, r, who).length) m.push([c, r]);
+      return m;
+    }
+    function draw(hl) {
+      g.fillStyle = '#123c2a'; g.fillRect(0, 0, size, size);
+      g.strokeStyle = 'rgba(255,255,255,.22)';
+      for (var i = 0; i <= N; i++) { g.beginPath(); g.moveTo(i * cell, 0); g.lineTo(i * cell, size); g.stroke(); g.beginPath(); g.moveTo(0, i * cell); g.lineTo(size, i * cell); g.stroke(); }
+      for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+        var v = p[r * N + c];
+        if (v) {
+          g.beginPath(); g.arc(c * cell + cell / 2, r * cell + cell / 2, cell * 0.38, 0, 7);
+          g.fillStyle = v === 1 ? '#2b2b33' : '#f7f7fb'; g.fill();
+        }
+      }
+      (hl || []).forEach(function (m) {
+        g.beginPath(); g.arc(m[0] * cell + cell / 2, m[1] * cell + cell / 2, cell * 0.16, 0, 7);
+        g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();
+      });
+    }
+    function counts() { var a = 0, b2 = 0; p.forEach(function (v) { if (v === 1) a++; else if (v === 2) b2++; }); return [a, b2]; }
+    function endCheck() {
+      if (moves(1).length === 0 && moves(2).length === 0) {
+        over = true;
+        var s = counts();
+        tip.textContent = '结束：你 ' + s[0] + ' 子，电脑 ' + s[1] + ' 子。' + (s[0] > s[1] ? '你赢了！' : s[0] < s[1] ? '你输了。' : '平局。');
+        if (s[0] > s[1]) { ctx.coin(); ctx.score(s[0]); }
+        return true;
+      }
+      return false;
+    }
+    function act(c, r, who) {
+      var f = flips(c, r, who); if (!f.length) return false;
+      p[r * N + c] = who; f.forEach(function (i) { p[i] = who; });
+      return true;
+    }
+    cv.onclick = function (e) {
+      if (over) return;
+      var rc = cv.getBoundingClientRect();
+      var c = Math.floor((e.clientX - rc.left) / rc.width * size / cell), r = Math.floor((e.clientY - rc.top) / rc.height * size / cell);
+      if (!act(c, r, 1)) return;
+      draw(moves(2));
+      if (endCheck()) return;
+      setTimeout(function () {
+        var ms = moves(2); var bestM = null, bestN = -1;
+        ms.forEach(function (m) {
+          var save = p.slice(), n = flips(m[0], m[1], 2).length;
+          act(m[0], m[1], 2); var cn = counts()[1];
+          p = save;
+          if (cn * 2 + n > bestN) { bestN = cn * 2 + n; bestM = m; }
+        });
+        if (bestM) act(bestM[0], bestM[1], 2);
+        draw(moves(1));
+        endCheck();
+      }, 250);
+    };
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () {
+      p = []; for (var i2 = 0; i2 < N * N; i2++) p.push(0);
+      p[3 * N + 3] = 2; p[4 * N + 4] = 2; p[3 * N + 4] = 1; p[4 * N + 3] = 1;
+      over = false; tip.textContent = '你执黑。'; draw(moves(1));
+    }));
+    draw(moves(1));
+  } });
+</script>
+<script>
+/* ============ 模拟经营：模拟城市 ============ */
+reg({ id: 'city', name: '模拟城市', emo: '🏙️', tag: '模拟经营', desc: '铺地块、攒人口、冲 500 人',
+  start: function (ctx) {
+    var b = ctx.body, N = 4, TYPES = ['空地', '住宅', '工厂', '公园'], cost = [0, 60, 120, 40];
+    var map = []; for (var i = 0; i < N * N; i++) map.push(0);
+    var day = 1, money = 300, pop = 0, happy = 50;
+    var panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var stat = document.createElement('div'); stat.className = 'note'; b.insertBefore(stat, panel);
+    var sel = 1;
+    var gridEl = document.createElement('div');
+    gridEl.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:6px';
+    panel.appendChild(gridEl);
+    var tip = noteBox(b, '点地块：空地→住宅→工厂→公园循环。住宅要工厂供岗、公园压污染。');
+
+    function status() {
+      var houses = 0, fac = 0, parks = 0;
+      map.forEach(function (v) { if (v === 1) houses++; else if (v === 2) fac++; else if (v === 3) parks++; });
+      happy = Math.max(0, Math.min(100, 50 + parks * 14 - fac * 9 + (houses ? 4 : 0)));
+      return { houses: houses, fac: fac, parks: parks };
+    }
+    function render() {
+      var s = status();
+      stat.innerHTML = '<b>第 ' + day + ' 天</b> · 💰 ' + money + ' · 👥 ' + pop + ' · 😊 ' + happy + '<br>住宅 ' + s.houses + ' · 工厂 ' + s.fac + ' · 公园 ' + s.parks;
+      gridEl.innerHTML = '';
+      map.forEach(function (v, i) {
+        var d = document.createElement('div');
+        d.style.cssText = 'height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;background:' +
+          ['#eef0f6', '#dfeaff', '#ffe2d6', '#ddf5e4'][v] + ';cursor:pointer';
+        d.textContent = ['🌱', '🏠', '🏭', '🌳'][v];
+        d.onclick = function () {
+          var t = (map[i] + 1) % 4;
+          if (t === 0) { if (map[i] !== 0) { money += 20; } map[i] = 0; render(); return; }
+          if (money < cost[t]) { toast('钱不够，等税收'); return; }
+          money -= cost[t]; map[i] = t; render();
+        };
+        gridEl.appendChild(d);
+      });
+      if (pop >= 500) {
+        tip.textContent = '🎉 人口突破 500，城市达成目标！';
+        ctx.coin(60); ctx.score(500);
+      }
+    }
+    function nextDay() {
+      var s = status();
+      var income = Math.round(s.fac * 45 + s.houses * 10);
+      money += income;
+      var grow = Math.round(s.houses * 8 * (happy / 60) - s.fac * 1.4);
+      pop = Math.max(0, pop + grow);
+      day++; render();
+    }
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('过一天', 'pri', nextDay));
+    bar.appendChild(mkBtn('重开', '', function () {
+      map = []; for (var i2 = 0; i2 < N * N; i2++) map.push(0);
+      day = 1; money = 300; pop = 0; happy = 50; tip.textContent = '从头建城。'; render();
+    }));
+    render();
+  } });
+
+/* ============ 生存：荒岛求生 ============ */
+reg({ id: 'survive', name: '荒岛求生', emo: '🏝️', tag: '生存', desc: '撑过 20 天，找吃找水',
+  start: function (ctx) {
+    var b = ctx.body;
+    var st = { day: 1, hp: 100, food: 20, water: 20, wood: 0, shelter: 0, dead: false };
+    var log = document.createElement('div'); log.className = 'panel'; b.appendChild(log);
+    var tip = noteBox(b, '每天只能做一件事。体力见底会死，撑满 20 天算通关。');
+    var btns = document.createElement('div'); btns.className = 'grid'; b.insertBefore(btns, tip);
+    var ACT = [
+      { k: 'fish', n: '🎣 捕鱼', fn: function () { st.food += 8 + Math.floor(Math.random() * 8); st.hp -= 6; return '捕到鱼'; } },
+      { k: 'water', n: '💧 取水', fn: function () { st.water += 8 + Math.floor(Math.random() * 8); st.hp -= 5; return '取到淡水'; } },
+      { k: 'wood', n: '🪵 砍柴', fn: function () { st.wood += 6; st.hp -= 8; return '背回木材'; } },
+      { k: 'build', n: '🏠 搭棚', fn: function () { if (st.wood >= 12) { st.wood -= 12; st.shelter++; return '搭好一层棚屋'; } st.hp -= 4; return '木头不够，白忙'; } },
+      { k: 'eat', n: '🍖 吃喝', fn: function () { if (st.food > 0 && st.water > 0) { st.food -= 6; st.water -= 6; st.hp += 22; return '吃饱喝足'; } return '没东西吃喝'; } },
+      { k: 'sleep', n: '😴 睡觉', fn: function () { st.hp += 6 + st.shelter * 8; return '睡了一觉'; } }
+    ];
+    function render(msg) {
+      log.innerHTML = '<div class="kv"><span>第几天</span><b>' + st.day + ' / 20</b></div>' +
+        '<div class="kv"><span>体力</span><b>' + Math.max(0, Math.round(st.hp)) + '</b></div>' +
+        '<div class="kv"><span>食物 / 水</span><b>' + st.food + ' / ' + st.water + '</b></div>' +
+        '<div class="kv"><span>木材 / 棚屋</span><b>' + st.wood + ' / ' + st.shelter + '</b></div>' +
+        (msg ? '<div class="note">' + msg + '</div>' : '');
+      btns.innerHTML = '';
+      if (st.dead || st.day > 20) return;
+      ACT.forEach(function (a) {
+        var d = document.createElement('div');
+        d.className = 'item'; d.innerHTML = '<i>' + a.n.split(' ')[0] + '</i>' + a.n.split(' ')[1] + '<em>›</em>';
+        d.onclick = function () { doAct(a); };
+        btns.appendChild(d);
+      });
+    }
+    function doAct(a) {
+      var msg = a.fn();
+      st.day++;
+      st.food = Math.max(0, st.food - 6); st.water = Math.max(0, st.water - 7);
+      st.hp -= 3;
+      if (st.food <= 0 || st.water <= 0) { st.hp -= 12; msg += '（挨饿/脱水）'; }
+      if (st.hp <= 0) { st.dead = true; render(msg + ' 你倒下了。'); ctx.score(st.day); return; }
+      if (st.day > 20) { render(msg + ' 🎉 撑满 20 天！'); ctx.coin(50); ctx.score(20 * 10 + st.hp); return; }
+      render(msg);
+    }
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重新开始', 'pri', function () {
+      st = { day: 1, hp: 100, food: 20, water: 20, wood: 0, shelter: 0, dead: false }; render('新的一天。');
+    }));
+    render('上岛第一天，先找水。');
+  } });
+
+/* ============ 模拟人生 ============ */
+reg({ id: 'life', name: '模拟人生', emo: '🧬', tag: '模拟经营', desc: '一路选到 60 岁',
+  start: function (ctx) {
+    var b = ctx.body;
+    var s = { age: 18, smarts: 30, body: 30, charm: 30, money: 0, mood: 60 };
+    var panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var acts = document.createElement('div'); acts.className = 'grid'; b.appendChild(acts);
+    var tip = noteBox(b, '每年做一件事。60 岁结算，四维越高分越高。');
+    var EVENTS = [
+      { t: '公司裁员，你被点名。', a: '硬着头皮找下家', b: '先回家躺一个月',
+        fa: function () { s.money += 300; s.body -= 6; return '找到新工作'; },
+        fb: function () { s.mood -= 12; return '心情低落' } },
+      { t: '老同学拉你合伙开店。', a: '投钱', b: '不掺和',
+        fa: function () { s.money = Math.max(0, s.money - 800 + Math.round(Math.random() * 2400)); s.charm += 6; return '店铺分红'; },
+        fb: function () { return '错过机会' } },
+      { t: '体检报告有几项偏高。', a: '开始跑步', b: '先不管',
+        fa: function () { s.body += 12; return '身体变好'; }, fb: function () { s.body -= 8; return '指标更差' } },
+      { t: '相亲对象聊得还行。', a: '继续约', b: '算了',
+        fa: function () { s.charm += 10; s.mood += 8; return '关系升温'; }, fb: function () { return '继续单身' } }
+    ];
+    var ACTS = [
+      { n: '📚 学习', fn: function () { s.smarts += 8; s.mood -= 4; return '啃完一本书'; } },
+      { n: '🏃 锻炼', fn: function () { s.body += 8; s.mood += 2; return '跑了 5 公里'; } },
+      { n: '💼 打工', fn: function () { s.money += 180; s.body -= 5; s.mood -= 3; return '拿到工资'; } },
+      { n: '🎉 社交', fn: function () { s.charm += 7; s.mood += 7; s.money -= 60; return '认识新朋友'; } }
+    ];
+    function total() { return s.smarts + s.body + s.charm + Math.round(s.money / 100); }
+    function render(msg) {
+      panel.innerHTML = '<div class="kv"><span>年龄</span><b>' + s.age + ' 岁</b></div>' +
+        '<div class="kv"><span>智力</span><b>' + Math.round(s.smarts) + '</b></div>' +
+        '<div class="kv"><span>体质</span><b>' + Math.round(s.body) + '</b></div>' +
+        '<div class="kv"><span>魅力</span><b>' + Math.round(s.charm) + '</b></div>' +
+        '<div class="kv"><span>存款</span><b>' + s.money + '</b></div>' +
+        '<div class="kv"><span>心情</span><b>' + Math.round(s.mood) + '</b></div>';
+      acts.innerHTML = '';
+      if (s.age >= 60) {
+        var sc = total();
+        panel.innerHTML += '<div class="note">🎂 60 岁结算：总分 ' + sc + '</div>';
+        ctx.coin(40); ctx.score(sc);
+        return;
+      }
+      ACTS.forEach(function (a) {
+        var d = document.createElement('div'); d.className = 'item'; d.innerHTML = '<i>' + a.n.split(' ')[0] + '</i>' + a.n.split(' ')[1] + '<em>›</em>';
+        d.onclick = function () { year(a.fn); }; acts.appendChild(d);
+      });
+      var ev = document.createElement('div'); ev.className = 'item';
+      ev.innerHTML = '<i>🎲</i>随机事件（免费）<em>›</em>';
+      ev.onclick = function () { var e = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+        var r = Math.random() < (0.5 + s.smarts / 200) ? e.fa() : e.fb();
+        s.age += 1; s.mood += 3; render(e.t + ' → ' + r);
+      };
+      acts.appendChild(ev);
+      if (msg) acts.appendChild(Object.assign(document.createElement('div'), { className: 'note', textContent: msg }));
+    }
+    function year(fn) {
+      var r = fn();
+      s.age++; s.mood = Math.max(0, Math.min(100, s.mood));
+      render(r);
+    }
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('从头活一遍', 'pri', function () {
+      s = { age: 18, smarts: 30, body: 30, charm: 30, money: 0, mood: 60 }; render('18 岁，重新开始。');
+    }));
+    render('18 岁，人生刚开始。');
+  } });
+
+/* ============ 农场小镇 ============ */
+reg({ id: 'farm', name: '农场小镇', emo: '🌾', tag: '模拟经营', desc: '种地收菜，攒到 1000 块',
+  start: function (ctx) {
+    var b = ctx.body, N = 9;
+    var plots = []; for (var i = 0; i < N; i++) plots.push({ crop: 0, grow: 0 });
+    var money = 50, day = 1, seed = 3;
+    var CROPS = [{ n: '萝卜', cost: 10, days: 2, sell: 35 }, { n: '玉米', cost: 25, days: 3, sell: 80 }, { n: '西瓜', cost: 50, days: 4, sell: 180 }];
+    var panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px'; panel.appendChild(grid);
+    var tip = noteBox(b, '点地块：空地先播种（用当前选中的种子），长熟了点一下收。');
+    var pick = 0;
+    var seeds = document.createElement('div'); seeds.className = 'bar'; b.insertBefore(seeds, tip);
+    function render() {
+      panel.innerHTML = '<div class="kv"><span>第几天</span><b>' + day + '</b></div>' +
+        '<div class="kv"><span>现金</span><b>💰 ' + money + '</b></div>' +
+        '<div class="kv"><span>种子</span><b>' + seed + ' 包</b></div>';
+      panel.appendChild(grid);
+      grid.innerHTML = '';
+      plots.forEach(function (p, i) {
+        var d = document.createElement('div');
+        d.style.cssText = 'height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;cursor:pointer;background:' + (p.crop ? '#eaf7e2' : '#f0edf8');
+        d.innerHTML = p.crop ? (CROPS[p.crop - 1].n + ' ' + (p.grow >= CROPS[p.crop - 1].days ? '✅' : p.grow + '/' + CROPS[p.crop - 1].days)) : '＋';
+        d.onclick = function () {
+          if (!p.crop) {
+            if (seed <= 0) { toast('没种子了，去买'); return; }
+            p.crop = pick + 1; p.grow = 0; seed--; render(); return;
+          }
+          var c = CROPS[p.crop - 1];
+          if (p.grow >= c.days) { money += c.sell; p.crop = 0; p.grow = 0; if (money >= 1000) { tip.textContent = '🎉 攒到 1000 块，农场做起来了！'; ctx.coin(50); ctx.score(1000); } render(); }
+          else toast('还没熟');
+        };
+        grid.appendChild(d);
+      });
+      seeds.innerHTML = '';
+      CROPS.forEach(function (c, i) {
+        var btn = mkBtn((i === pick ? '✓ ' : '') + c.n + ' ¥' + c.cost, i === pick ? 'pri' : '', function () { pick = i; render(); });
+        seeds.appendChild(btn);
+      });
+    }
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('过一天', 'pri', function () {
+      plots.forEach(function (p) { if (p.crop) p.grow++; });
+      day++;
+      if (day % 5 === 0) { money -= 15; toast('交了点水电'); }
+      render();
+    }));
+    bar.appendChild(mkBtn('买 3 包种子（¥30）', '', function () {
+      if (money < 30) { toast('钱不够'); return; } money -= 30; seed += 3; render();
+    }));
+    render();
+  } });
+</script>
+<script>
+/* ============ 贪吃蛇 ============ */
+reg({ id: 'snake', name: '经典贪吃蛇', emo: '🐍', tag: '街机', desc: '吃苹果别咬自己',
+  start: function (ctx) {
+    var b = ctx.body, size = Math.min(340, window.innerWidth - 40), cell = size / 17, N = 17;
+    var cv = canvasIn(b, size, size), g = cv.getContext('2d');
+    var body, dir, next, food, dead, timer, score;
+    var tip = noteBox(b, '方向键 / WASD / 滑动屏幕转向。');
+    function reset() {
+      body = [[8, 8], [7, 8], [6, 8]]; dir = [1, 0]; next = [1, 0]; dead = false; score = 0;
+      food = [Math.floor(Math.random() * N), Math.floor(Math.random() * N)];
+      clearInterval(timer); timer = ctx.timer(step, 130);
+    }
+    function draw() {
+      g.fillStyle = '#101a24'; g.fillRect(0, 0, size, size);
+      g.fillStyle = '#e2544d'; g.beginPath();
+      g.arc(food[0] * cell + cell / 2, food[1] * cell + cell / 2, cell * 0.38, 0, 7); g.fill();
+      body.forEach(function (s, i) {
+        g.fillStyle = i === 0 ? '#6ee7a0' : '#2fbf74';
+        g.fillRect(s[0] * cell + 1, s[1] * cell + 1, cell - 2, cell - 2);
+      });
+      g.fillStyle = '#fff'; g.font = 'bold 14px sans-serif'; g.fillText('分数 ' + score, 10, 20);
+    }
+    function step() {
+      if (dead) return;
+      dir = next;
+      var head = [body[0][0] + dir[0], body[0][1] + dir[1]];
+      if (head[0] < 0 || head[1] < 0 || head[0] >= N || head[1] >= N ||
+          body.some(function (s) { return s[0] === head[0] && s[1] === head[1]; })) {
+        dead = true; clearInterval(timer);
+        ctx.score(score); tip.textContent = '撞了。分数 ' + score;
+        return;
+      }
+      body.unshift(head);
+      if (head[0] === food[0] && head[1] === food[1]) {
+        score += 10;
+        do { food = [Math.floor(Math.random() * N), Math.floor(Math.random() * N)]; }
+        while (body.some(function (s) { return s[0] === food[0] && s[1] === food[1]; }));
+      } else body.pop();
+      draw();
+    }
+    function turn(d) { if (d[0] === -dir[0] && d[1] === -dir[1]) return; next = d; }
+    window.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (k === 'ArrowUp' || k === 'w') turn([0, -1]);
+      else if (k === 'ArrowDown' || k === 's') turn([0, 1]);
+      else if (k === 'ArrowLeft' || k === 'a') turn([-1, 0]);
+      else if (k === 'ArrowRight' || k === 'd') turn([1, 0]);
+      else return;
+      e.preventDefault();
+    });
+    var sx = 0, sy = 0;
+    cv.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; });
+    cv.addEventListener('touchend', function (e) {
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > Math.abs(dy)) turn([dx > 0 ? 1 : -1, 0]); else turn([0, dy > 0 ? 1 : -1]);
+    });
+    makePad(b, function (dx, dy) { turn([dx, dy]); }, { hold: true });
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () { reset(); draw(); tip.textContent = '开始。' }));
+    reset(); draw();
+  } });
+
+/* ============ 打砖块 ============ */
+reg({ id: 'breakout', name: '打砖块', emo: '🧱', tag: '街机', desc: '挡板接球，清空砖块',
+  start: function (ctx) {
+    var b = ctx.body, W = Math.min(340, window.innerWidth - 40), H = W * 1.2;
+    var cv = canvasIn(b, W, H), g = cv.getContext('2d');
+    var cols = 7, rows = 5, pw = W / cols, bricks = [], paddle, ball, lives = 3, score = 0, timer, over = false;
+    var tip = noteBox(b, '按住屏幕左右拖动挡板。球掉下去扣一条命。');
+    function reset() {
+      bricks = [];
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) bricks.push({ r: r, c: c, on: 1 });
+      paddle = { x: W / 2, w: 68 }; ball = { x: W / 2, y: H - 40, vx: 2.4, vy: -3.2 };
+      lives = 3; score = 0; over = false; draw();
+      clearInterval(timer); timer = ctx.timer(step, 16);
+    }
+    function draw() {
+      g.fillStyle = '#151b2e'; g.fillRect(0, 0, W, H);
+      bricks.forEach(function (k) {
+        if (!k.on) return;
+        g.fillStyle = ['#ff8a80','#ffd180','#a5d6a7','#81d4fa','#ce93d8'][k.r % 5];
+        g.fillRect(k.c * pw + 2, k.r * 18 + 8, pw - 4, 14);
+      });
+      g.fillStyle = '#ffffff'; g.fillRect(paddle.x - paddle.w / 2, H - 18, paddle.w, 8);
+      g.beginPath(); g.arc(ball.x, ball.y, 5, 0, 7); g.fill();
+      g.font = 'bold 13px sans-serif'; g.fillText('分数 ' + score + '  命 ' + lives, 8, 16);
+    }
+    function step() {
+      if (over) return;
+      ball.x += ball.vx; ball.y += ball.vy;
+      if (ball.x < 5 || ball.x > W - 5) ball.vx *= -1;
+      if (ball.y < 6) ball.vy *= -1;
+      if (ball.y > H - 22 && ball.y < H - 8 && Math.abs(ball.x - paddle.x) < paddle.w / 2 + 5) {
+        ball.vy = -Math.abs(ball.vy); ball.vx += (ball.x - paddle.x) / 24;
+      }
+      bricks.forEach(function (k) {
+        if (!k.on) return;
+        if (ball.y > k.r * 18 + 8 && ball.y < k.r * 18 + 24 && ball.x > k.c * pw && ball.x < (k.c + 1) * pw) {
+          k.on = 0; ball.vy *= -1; score += 5;
+        }
+      });
+      if (bricks.every(function (k) { return !k.on; })) {
+        over = true; clearInterval(timer);
+        ctx.score(score); ctx.coin(); tip.textContent = '清空！得分 ' + score;
+      }
+      if (ball.y > H) {
+        lives--;
+        if (lives <= 0) { over = true; clearInterval(timer); ctx.score(score); tip.textContent = '结束，得分 ' + score; }
+        else { ball = { x: W / 2, y: H - 40, vx: 2.4, vy: -3.2 }; }
+      }
+      draw();
+    }
+    function move(e) {
+      var r = cv.getBoundingClientRect();
+      var cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      paddle.x = Math.max(paddle.w / 2, Math.min(W - paddle.w / 2, cx / r.width * W));
+    }
+    cv.addEventListener('mousemove', move);
+    cv.addEventListener('touchmove', function (e) { move(e); e.preventDefault(); }, { passive: false });
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', reset));
+    reset();
+  } });
+
+/* ============ 2048 ============ */
+reg({ id: 'g2048', name: '2048', emo: '🔢', tag: '益智', desc: '滑动合并，凑到 2048',
+  start: function (ctx) {
+    var b = ctx.body, N = 4, size = Math.min(340, window.innerWidth - 40), cell = size / N;
+    var cv = canvasIn(b, size, size), g = cv.getContext('2d');
+    var grid, score, over, tip = noteBox(b, '上下左右滑动合并相同数字。');
+    function reset() { grid = []; for (var i = 0; i < N * N; i++) grid.push(0); score = 0; over = false; add(); add(); draw(); }
+    function add() {
+      var empty = []; grid.forEach(function (v, i) { if (!v) empty.push(i); });
+      if (!empty.length) return;
+      grid[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+    }
+    function draw() {
+      g.fillStyle = '#fbf7f2'; g.fillRect(0, 0, size, size);
+      for (var i = 0; i < N * N; i++) {
+        var x = (i % N) * cell, y = Math.floor(i / N) * cell, v = grid[i];
+        g.fillStyle = v ? ({ 2: '#eee4da', 4: '#ede0c8', 8: '#f2b179', 16: '#f59563', 32: '#f67c5f', 64: '#f65e3b', 128: '#edcf72', 256: '#edcc61', 512: '#edc850', 1024: '#edc53f', 2048: '#edc22e' }[v] || '#3c3a32') : '#dcd6cd';
+        g.fillRect(x + 4, y + 4, cell - 8, cell - 8);
+        if (v) {
+          g.fillStyle = v <= 4 ? '#776e65' : '#fff';
+          g.font = 'bold ' + Math.round(cell * (v > 999 ? 0.26 : v > 99 ? 0.3 : 0.36)) + 'px sans-serif';
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(v, x + cell / 2, y + cell / 2);
+        }
+      }
+      g.fillStyle = '#8a7f76'; g.font = 'bold 13px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.fillText('分数 ' + score, 8, size - 8);
+    }
+    function slide(dir) {
+      if (over) return;
+      var moved = false, lines = [];
+      for (var i = 0; i < N; i++) {
+        var ln = [];
+        for (var j = 0; j < N; j++) {
+          var x = dir === 'left' ? j : dir === 'right' ? N - 1 - j : i,
+              y = dir === 'up' ? j : dir === 'down' ? N - 1 - j : i;
+          ln.push(dir === 'left' || dir === 'right' ? y * N + x : x * N + y);
+        }
+        lines.push(dir === 'left' || dir === 'up' ? ln : ln.reverse());
+      }
+      lines.forEach(function (ln) {
+        var vals = ln.map(function (i2) { return grid[i2]; }).filter(function (v) { return v; });
+        var out = [];
+        for (var k = 0; k < vals.length; k++) {
+          if (vals[k] === vals[k + 1]) { out.push(vals[k] * 2); score += vals[k] * 2; k++; } else out.push(vals[k]);
+        }
+        while (out.length < N) out.push(0);
+        ln.forEach(function (i3, idx) { if (grid[i3] !== out[idx]) moved = true; grid[i3] = out[idx]; });
+      });
+      if (moved) { add(); draw(); }
+      if (grid.indexOf(2048) >= 0) { ctx.coin(); ctx.score(score); tip.textContent = '拿到 2048！'; over = true; }
+      else if (!moved && grid.every(function (v) { return v; })) { over = true; ctx.score(score); tip.textContent = '格子满了，结束。'; }
+    }
+    var sx = 0, sy = 0;
+    cv.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; });
+    cv.addEventListener('touchend', function (e) {
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+      slide(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+    });
+    window.addEventListener('keydown', function (e) {
+      var m = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
+      if (m) { slide(m); e.preventDefault(); }
+    });
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () { reset(); tip.textContent = '新局。'; }));
+    reset();
+  } });
+
+/* ============ 扫雷 ============ */
+reg({ id: 'mines', name: '扫雷', emo: '💣', tag: '益智', desc: '9×9，别踩雷',
+  start: function (ctx) {
+    var b = ctx.body, N = 9, MINES = 10;
+    var cells = [], opened = 0, dead = false, flagMode = false, started = false;
+    var panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(9,1fr);gap:2px'; panel.appendChild(grid);
+    var tip = noteBox(b, '点格子翻开；长按（或开旗模式）插旗标记雷。翻完所有安全格就赢。');
+    function reset() {
+      cells = []; opened = 0; dead = false; started = false;
+      for (var i = 0; i < N * N; i++) cells.push({ m: 0, o: 0, f: 0, n: 0 });
+      render();
+    }
+    function neighbors(i) {
+      var x = i % N, y = Math.floor(i / N), out = [];
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        var nx = x + dx, ny = y + dy;
+        if (nx >= 0 && ny >= 0 && nx < N && ny < N) out.push(ny * N + nx);
+      }
+      return out;
+    }
+    function plant(safe) {
+      var pool = []; for (var i = 0; i < N * N; i++) if (i !== safe) pool.push(i);
+      var picked = [];
+      for (var k = 0; k < MINES; k++) {
+        var j = Math.floor(Math.random() * pool.length);
+        cells[pool[j]].m = 1; picked.push(pool[j]); pool.splice(j, 1);
+      }
+      for (var i2 = 0; i2 < N * N; i2++) if (!cells[i2].m) cells[i2].n = neighbors(i2).filter(function (x) { return cells[x].m; }).length;
+    }
+    function open(i) {
+      var c = cells[i];
+      if (c.o || c.f || dead) return;
+      if (!started) { started = true; plant(i); }
+      if (c.m) {
+        dead = true;
+        cells.forEach(function (x) { if (x.m) x.o = 1; });
+        render(); recenter(); tip.textContent = '踩雷了，重开吧。';
+        return;
+      }
+      var stack = [i];
+      while (stack.length) {
+        var k = stack.pop();
+        if (cells[k].o || cells[k].m) continue;
+        cells[k].o = 1; opened++;
+        if (cells[k].n === 0) neighbors(k).forEach(function (x) { if (!cells[x].o) stack.push(x); });
+      }
+      render(); recenter();
+      if (opened >= N * N - MINES) {
+        dead = true;
+        var t = Math.max(1, Math.round(1000 - opened * 6));
+        tip.textContent = '全部扫清！'; ctx.coin(); ctx.score(t);
+      }
+    }
+    function recenter() {}
+    function render() {
+      grid.innerHTML = '';
+      cells.forEach(function (c, i) {
+        var d = document.createElement('div');
+        var bg = c.o ? (c.m ? '#ffb4a2' : '#fff') : '#ddd5ea';
+        d.style.cssText = 'height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;cursor:pointer;background:' + bg + ';color:' +
+          (c.m && c.o ? '#c0392b' : ['#8e9aaf', '#3b6ea5', '#2f855a', '#b7791f', '#c0392b', '#6b3fa0', '#2c7a7b', '#7b341e', '#333'].reverse()[c.n] || '#333');
+        d.textContent = c.o ? (c.m ? '💣' : (c.n || '')) : (c.f ? '🚩' : '');
+        d.onclick = function () {
+          if (flagMode) { c.f = !c.f; render(); return; }
+          open(i);
+        };
+        var t = null;
+        d.oncontextmenu = function (e) { e.preventDefault(); c.f = !c.f; render(); };
+        d.addEventListener('touchstart', function () { t = setTimeout(function () { c.f = !c.f; render(); t = null; }, 450); });
+        d.addEventListener('touchend', function () { if (t) clearTimeout(t); });
+        grid.appendChild(d);
+      });
+    }
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('🚩 插旗模式：关', '', function (e) {
+      flagMode = !flagMode;
+      this.textContent = '🚩 插旗模式：' + (flagMode ? '开' : '关');
+    }));
+    bar.appendChild(mkBtn('重开', 'pri', function () { reset(); tip.textContent = '点第一格开始。'; }));
+    reset();
+  } });
+
+/* ============ 记忆翻牌 ============ */
+reg({ id: 'memory', name: '记忆翻牌', emo: '🃏', tag: '益智', desc: '8 对图案，全配开',
+  start: function (ctx) {
+    var b = ctx.body, KEY = '🍎🍇🍉🍋🍒🥝🍑🍍'.split('');
+    var deck = KEY.concat(KEY).sort(function () { return Math.random() - .5; });
+    var openIdx = [], done = 0, moves = 0, lock = false;
+    var panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:8px'; panel.appendChild(grid);
+    var tip = noteBox(b, '翻两张，一样就留下。');
+    function render() {
+      grid.innerHTML = '';
+      deck.forEach(function (v, i) {
+        var shown = openIdx.indexOf(i) >= 0 || v === 'DONE';
+        var d = document.createElement('div');
+        d.style.cssText = 'height:62px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;box-shadow:var(--shadow);background:' + (shown ? '#fff' : 'linear-gradient(140deg,#7b5bd6,#b06ad6)') + ';color:' + (shown ? '' : 'rgba(255,255,255,.6)');
+        d.textContent = shown ? v : '؟';
+        d.onclick = function () { pick(i); };
+        grid.appendChild(d);
+      });
+    }
+    function pick(i) {
+      if (lock || deck[i] === 'DONE' || openIdx.indexOf(i) >= 0) return;
+      openIdx.push(i); render();
+      if (openIdx.length === 2) {
+        lock = true; moves++;
+        var a = deck[openIdx[0]], c = deck[openIdx[1]];
+        setTimeout(function () {
+          if (a === c) { deck[openIdx[0]] = 'DONE'; deck[openIdx[1]] = 'DONE'; done++; }
+          openIdx = []; lock = false; render();
+          if (done === 8) {
+            var sc = Math.max(10, 200 - moves * 5);
+            tip.textContent = '全部配开，用了 ' + moves + ' 次。'; ctx.coin(); ctx.score(sc);
+          }
+        }, 700);
+      }
+    }
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () {
+      deck = KEY.concat(KEY).sort(function () { return Math.random() - .5; });
+      openIdx = []; done = 0; moves = 0; lock = false; tip.textContent = '新的一局。'; render();
+    }));
+    render();
+  } });
+
+/* ============ 打地鼠 ============ */
+reg({ id: 'whack', name: '打地鼠', emo: '🔨', tag: '休闲', desc: '30 秒打最多的地鼠',
+  start: function (ctx) {
+    var b = ctx.body, score = 0, left = 30, hole = -1, timer, tick, running = false;
+    var panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:10px'; panel.appendChild(grid);
+    var tip = noteBox(b, '开始后地鼠随机冒头，30 秒计分。');
+    var holes = [];
+    for (var i = 0; i < 9; i++) {
+      var d = document.createElement('div');
+      d.style.cssText = 'height:66px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#efeaf7;cursor:pointer';
+      d.textContent = '🕳️';
+      d.onclick = function (idx) {
+        return function () {
+          if (!running || hole !== idx) return;
+          score += 10; hole = -1; render();
+        };
+      }(i);
+      holes.push(d); grid.appendChild(d);
+    }
+    function render() {
+      holes.forEach(function (d, i) { d.textContent = hole === i ? '🐹' : '🕳️'; d.style.background = hole === i ? '#ffe9c9' : '#efeaf7'; });
+      panel.firstChild; 
+      tip.textContent = '剩余 ' + left + ' 秒 · 得分 ' + score;
+    }
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('开始', 'pri', function () {
+      if (running) return;
+      running = true; score = 0; left = 30; render();
+      clearInterval(tick);
+      tick = ctx.timer(function () {
+        if (--left <= 0) {
+          running = false; clearInterval(timer); clearInterval(tick); hole = -1;
+          tip.textContent = '结束，得分 ' + score;
+          ctx.score(score); if (score >= 200) ctx.coin();
+          render(); return;
+        }
+        render();
+      }, 1000);
+      timer = ctx.timer(function () {
+        var n;
+        do { n = Math.floor(Math.random() * 9); } while (n === hole);
+        hole = n; render();
+        setTimeout(function () { if (running && hole === n) { hole = -1; render(); } }, 750);
+      }, 900);
+    }));
+    render();
+  } });
+
+/* ============ 消消乐（6×6） ============ */
+reg({ id: 'match3', name: '水果消消乐', emo: '🍓', tag: '休闲', desc: '换相邻格，三连就消',
+  start: function (ctx) {
+    var b = ctx.body, N = 6, size = Math.min(340, window.innerWidth - 40), cell = size / N;
+    var cv = canvasIn(b, size, size), g = cv.getContext('2d');
+    var EMO = ['🍓', '🍇', '🍊', '🍋', '🥝', '🍉'], s = [], score = 0, sel = null, busy = false;
+    var tip = noteBox(b, '点两个相邻格子交换，凑三个以上消除。');
+    function fill() {
+      s = [];
+      for (var i = 0; i < N * N; i++) s.push(Math.floor(Math.random() * 6));
+      resolve(false);
+    }
+    function same(a, b2) { return a[0] === b2[0] && a[1] === b2[1]; }
+    function findMatch() {
+      var hit = {};
+      for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+        var v = s[y * N + x];
+        if (x < N - 2 && v === s[y * N + x + 1] && v === s[y * N + x + 2]) { hit[y * N + x] = 1; hit[y * N + x + 1] = 1; hit[y * N + x + 2] = 1; }
+        if (y < N - 2 && v === s[(y + 1) * N + x] && v === s[(y + 2) * N + x]) { hit[y * N + x] = 1; hit[(y + 1) * N + x] = 1; hit[(y + 2) * N + x] = 1; }
+      }
+      return Object.keys(hit).map(Number);
+    }
+    function resolve(count) {
+      var m = findMatch();
+      if (!m.length) { if (count && count > 0) { ctx.score(score); } return; }
+      m.forEach(function (i) { s[i] = -1; });
+      score += m.length * 5;
+      setTimeout(function () {
+        for (var x = 0; x < N; x++) {
+          var col = [];
+          for (var y = N - 1; y >= 0; y--) { if (s[y * N + x] >= 0) col.push(s[y * N + x]); }
+          while (col.length < N) col.push(Math.floor(Math.random() * 6));
+          for (var y2 = 0; y2 < N; y2++) s[(N - 1 - y2) * N + x] = col[y2];
+        }
+        draw(); resolve(count + 1);
+      }, 180);
+      draw();
+    }
+    function draw() {
+      g.fillStyle = '#fff9fc'; g.fillRect(0, 0, size, size);
+      for (var i = 0; i < N * N; i++) {
+        var x = (i % N) * cell, y = Math.floor(i / N) * cell;
+        if (sel === i) { g.fillStyle = 'rgba(176,106,214,.16)'; g.fillRect(x + 1, y + 1, cell - 2, cell - 2); }
+        if (s[i] < 0) continue;
+        g.font = Math.round(cell * 0.62) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(EMO[s[i]], x + cell / 2, y + cell / 2 + 1);
+      }
+      g.fillStyle = '#b08ca6'; g.font = 'bold 12px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.fillText('分数 ' + score, 8, size - 6);
+    }
+    cv.onclick = function (e) {
+      if (busy) return;
+      var r = cv.getBoundingClientRect();
+      var x = Math.floor((e.clientX - r.left) / r.width * size / cell), y = Math.floor((e.clientY - r.top) / r.height * size / cell);
+      var i = y * N + x;
+      if (sel == null) { sel = i; draw(); return; }
+      if (sel === i) { sel = null; draw(); return; }
+      var ok = Math.abs((sel % N) - x) + Math.abs(Math.floor(sel / N) - y) === 1;
+      if (!ok) { sel = i; draw(); return; }
+      var a = sel, b2 = i, t = s[a]; s[a] = s[b2]; s[b2] = t; sel = null;
+      busy = true; draw();
+      var before = findMatch().length;
+      if (!before) {
+        var t2 = s[a]; s[a] = s[b2]; s[b2] = t2; draw(); busy = false; return;
+      }
+      setTimeout(function () { busy = false; resolve(0); }, 120);
+    };
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () { score = 0; sel = null; fill(); draw(); tip.textContent = '新的一局。'; }));
+    fill(); draw();
+  } });
+</script>
+<script>
+/* ============ 推箱子 ============ */
+reg({ id: 'sokoban', name: '推箱子', emo: '📦', tag: '益智', desc: '3 关，把箱推到点',
+  start: function (ctx) {
+    var b = ctx.body;
+    var LEVELS = [
+      ['#######', '#  .  #', '# $ $ #', '#  @  #', '#######'],
+      ['########', '#@     #', '# $$.. #', '#      #', '########'],
+      ['########', '#  .$  #', '# $@ $ #', '#  . . #', '########']
+    ];
+    var lv = 0, map = [], px = 0, py = 0, panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var grid = document.createElement('div'); grid.style.cssText = 'display:grid;gap:2px'; panel.appendChild(grid);
+    var tip = noteBox(b, '点方向键推箱子（人站箱后往前推）。箱子全到点上过关。');
+    function load(n) {
+      lv = n; map = LEVELS[n].map(function (r) { return r.split(''); });
+      map.forEach(function (r, y) { r.forEach(function (c, x) { if (c === '@') { px = x; py = y; } }); });
+      render();
+    }
+    function render() {
+      var W = map[0].length;
+      grid.style.gridTemplateColumns = 'repeat(' + W + ',1fr)';
+      grid.innerHTML = '';
+      map.forEach(function (r, y) {
+        r.forEach(function (c, x) {
+          var d = document.createElement('div');
+          var base = c === '#' ? '#cbbfe0' : '#fff';
+          d.style.cssText = 'height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:17px;background:' + base;
+          if (c === '.') d.textContent = '🎯';
+          else if (c === '$') d.textContent = '📦';
+          else if (c === '*') { d.textContent = '✅'; d.style.background = '#d7f4e2'; }
+          else if (c === '@') d.textContent = '🙂';
+          else if (c === '+' ) { d.textContent = '🙂'; d.style.background = '#ffe9c9'; }
+          grid.appendChild(d);
+        });
+      });
+      tip.textContent = '第 ' + (lv + 1) + ' 关';
+    }
+    function move(dx, dy) {
+      var x = px + dx, y = py + dy, c = map[y][x];
+      if (c === '#') return;
+      if (c === '$' || c === '*') {
+        var x2 = x + dx, y2 = y + dy, c2 = map[y2][x2];
+        if (c2 === '#' || c2 === '$' || c2 === '*') return;
+        map[y2][x2] = c2 === '.' ? '*' : '$';
+        map[y][x] = c === '$' ? '.' : ' ';
+      } else {
+        map[y][x] = c === '.' ? '+' : ' ';
+      }
+      map[py][px] = map[py][px] === '+' ? '.' : ' ';
+      px = x; py = y;
+      render();
+      var ok = map.every(function (r) { return r.every(function (c3) { return c3 !== '$'; }); });
+      if (ok) {
+        ctx.coin();
+        if (lv + 1 < LEVELS.length) { setTimeout(function () { load(lv + 1); toast('过关！下一关'); }, 400); }
+        else { ctx.score(100); alertBox('通关', '三关都过了，厉害。'); }
+      }
+    }
+    var bar = barBox(b);
+    makePad(b, function (dx, dy) { move(dx, dy); }, { hold: true });
+    window.addEventListener('keydown', function (e) {
+      var m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+      if (m) { move(m[0], m[1]); e.preventDefault(); }
+    });
+    bar.appendChild(mkBtn('重来本关', '', function () { load(lv); }));
+    load(0);
+  } });
+
+/* ============ 数独 4×4 ============ */
+reg({ id: 'sudoku', name: '迷你数独', emo: '🔠', tag: '益智', desc: '4×4，每行每列不重复',
+  start: function (ctx) {
+    var b = ctx.body, N = 4;
+    var solved = [1, 2, 3, 4, 3, 4, 1, 2, 2, 3, 4, 1, 4, 1, 2, 3];
+    var puzzle = solved.map(function (v, i) { return (i % 3 === 0) ? 0 : v; });
+    var panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px'; panel.appendChild(grid);
+    var tip = noteBox(b, '点格子选中，再点下方数字填。1-4 每行每列都不重复。');
+    var sel = -1;
+    function render() {
+      grid.innerHTML = '';
+      puzzle.forEach(function (v, i) {
+        var d = document.createElement('div');
+        d.style.cssText = 'height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;cursor:pointer;background:' +
+          (i === sel ? '#e9ddff' : v ? '#f2eeff' : '#fff') + ';color:' + (v ? '#4a3a68' : '#b9a8d0') + ';box-shadow:var(--shadow)';
+        d.textContent = v || '·';
+        d.onclick = function () { sel = i; render(); };
+        grid.appendChild(d);
+      });
+    }
+    function check() {
+      for (var r = 0; r < N; r++) {
+        var row = new Set(), col = new Set();
+        for (var c = 0; c < N; c++) { row.add(puzzle[r * N + c]); col.add(puzzle[c * N + r]); }
+        if (row.size !== N || col.size !== N || row.has(0) || col.has(0)) return false;
+      }
+      return true;
+    }
+    var bar = barBox(b);
+    [1, 2, 3, 4].forEach(function (n) {
+      bar.appendChild(mkBtn(String(n), 'pri', function () {
+        if (sel < 0) return;
+        puzzle[sel] = n; render();
+        if (check()) { tip.textContent = '填对了！'; ctx.coin(); ctx.score(30); }
+      }));
+    });
+    bar.appendChild(mkBtn('清空', '', function () { if (sel >= 0) { puzzle[sel] = 0; render(); } }));
+    render();
+  } });
+
+/* ============ 躲避陨石 ============ */
+reg({ id: 'dodge', name: '躲避陨石', emo: '☄️', tag: '街机', desc: '左右躲，撑得越久分越高',
+  start: function (ctx) {
+    var b = ctx.body, W = Math.min(330, window.innerWidth - 40), H = W * 1.4;
+    var cv = canvasIn(b, W, H), g = cv.getContext('2d');
+    var ship = { x: W / 2, r: 12 }, rocks = [], timer, spawn, t = 0, dead = false, score = 0, speed = 3;
+    var tip = noteBox(b, '拖动屏幕左右移动飞船，别被石头撞到。');
+    function draw() {
+      g.fillStyle = '#0d1224'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#0a0f1e';
+      rocks.forEach(function (r) { g.beginPath(); g.arc(r.x, r.y, r.r, 0, 7); g.fillStyle = '#8a93b8'; g.fill(); });
+      g.beginPath(); g.moveTo(ship.x, H - 26); g.lineTo(ship.x - 12, H - 4); g.lineTo(ship.x + 12, H - 4); g.closePath();
+      g.fillStyle = '#7bd6ff'; g.fill();
+      g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.fillText('分数 ' + score, 8, 18);
+    }
+    function reset() {
+      rocks = []; t = 0; score = 0; dead = false; speed = 3; clearInterval(timer); clearInterval(spawn);
+      timer = ctx.timer(loop, 16);
+      spawn = ctx.timer(function () {
+        rocks.push({ x: 20 + Math.random() * (W - 40), y: -20, r: 9 + Math.random() * 12, v: speed + Math.random() * 2 });
+      }, 900);
+    }
+    function loop() {
+      if (dead) return;
+      t++;
+      rocks.forEach(function (r) { r.y += r.v; });
+      rocks = rocks.filter(function (r) { return r.y < H + 30; });
+      if (t % 30 === 0) score++;
+      rocks.forEach(function (r) {
+        var dx = r.x - ship.x, dy = r.y - (H - 15);
+        if (dx * dx + dy * dy < (r.r + 10) * (r.r + 10)) {
+          dead = true; clearInterval(timer); clearInterval(spawn);
+          tip.textContent = '撞上了，撑了 ' + score + ' 秒。';
+          ctx.score(score);
+        }
+      });
+      draw();
+    }
+    function move(e) {
+      var r = cv.getBoundingClientRect();
+      var cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      ship.x = Math.max(14, Math.min(W - 14, cx / r.width * W));
+    }
+    cv.addEventListener('mousemove', move);
+    cv.addEventListener('touchmove', function (e) { move(e); e.preventDefault(); }, { passive: false });
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () { reset(); tip.textContent = '开始了。'; }));
+    reset();
+  } });
+
+/* ============ 迷宫逃亡 ============ */
+reg({ id: 'maze', name: '迷宫逃亡', emo: '🌀', tag: '益智', desc: '随机生成，找出口',
+  start: function (ctx) {
+    var b = ctx.body, N = 13, size = Math.min(340, window.innerWidth - 40), cell = size / N;
+    var cv = canvasIn(b, size, size), g = cv.getContext('2d');
+    var wall = [], pos = [1, 1], steps = 0, done = false;
+    var tip = noteBox(b, '点方向键走迷宫，到右下角出口就通。');
+    function gen() {
+      wall = []; for (var i = 0; i < N * N; i++) wall.push(1);
+      var stack = [[1, 1]]; wall[1 * N + 1] = 0;
+      while (stack.length) {
+        var cur = stack[stack.length - 1], cx = cur[0], cy = cur[1];
+        var dirs = [[2,0],[-2,0],[0,2],[0,-2]].sort(function () { return Math.random() - .5; });
+        var moved = false;
+        for (var i2 = 0; i2 < 4; i2++) {
+          var nx = cx + dirs[i2][0], ny = cy + dirs[i2][1];
+          if (nx > 0 && ny > 0 && nx < N - 1 && ny < N - 1 && wall[ny * N + nx] === 1) {
+            wall[ny * N + nx] = 0; wall[(cy + dirs[i2][1] / 2) * N + cx + dirs[i2][0] / 2] = 0;
+            stack.push([nx, ny]); moved = true; break;
+          }
+        }
+        if (!moved) stack.pop();
+      }
+      wall[(N - 2) * N + (N - 2)] = 0;
+      pos = [1, 1]; steps = 0; done = false;
+    }
+    function draw() {
+      for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+        g.fillStyle = wall[y * N + x] ? '#5b4a7d' : '#fdfbff';
+        g.fillRect(x * cell, y * cell, cell + .5, cell + .5);
+      }
+      g.fillStyle = '#2f9c62'; g.fillRect((N - 2) * cell, (N - 2) * cell, cell, cell);
+      g.beginPath(); g.arc(pos[0] * cell + cell / 2, pos[1] * cell + cell / 2, cell * 0.35, 0, 7);
+      g.fillStyle = '#e2547b'; g.fill();
+    }
+    function move(dx, dy) {
+      if (done) return;
+      var nx = pos[0] + dx, ny = pos[1] + dy;
+      if (wall[ny * N + nx]) return;
+      pos = [nx, ny]; steps++; draw();
+      if (nx === N - 2 && ny === N - 2) {
+        done = true;
+        var sc = Math.max(5, 300 - steps * 2);
+        tip.textContent = '走出来了，' + steps + ' 步。';
+        ctx.coin(); ctx.score(sc);
+      }
+    }
+    var bar = barBox(b);
+    [['↑', 0, -1], ['↑', 0, -1]].length;
+    makePad(b, function (dx, dy) { move(dx, dy); }, { hold: true });
+    window.addEventListener('keydown', function (e) {
+      var m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+      if (m) { move(m[0], m[1]); e.preventDefault(); }
+    });
+    bar.appendChild(mkBtn('换一个迷宫', '', function () { gen(); draw(); tip.textContent = '新迷宫。'; }));
+    gen(); draw();
+  } });
+</script>
+<script>
+/* ============ 虚拟方向控制（十字键 / 摇杆） ============ */
+var PAD_KEY = 'lb2_pad';
+function padMode() { return LS.get(PAD_KEY, 'keys') === 'stick' ? 'stick' : 'keys'; }
+function setPadMode(m) { LS.set(PAD_KEY, m); toast('控制方式已改为' + (m === 'stick' ? '摇杆' : '十字键')); }
+
+/* onMove(dx,dy) 每走一步调用一次 */
+function makePad(body, onMove, opts) {
+  opts = opts || {};
+  var wrap = document.createElement('div');
+  wrap.className = 'padwrap';
+  body.appendChild(wrap);
+
+  if (padMode() === 'keys') {
+    var grid = document.createElement('div');
+    grid.className = 'dpad';
+    grid.innerHTML =
+      '<button data-d="0,-1">↑</button>' +
+      '<button data-d="-1,0">←</button>' +
+      '<button data-d="0,0" class="mid">·</button>' +
+      '<button data-d="1,0">→</button>' +
+      '<button data-d="0,1">↓</button>';
+    wrap.appendChild(grid);
+    Array.prototype.forEach.call(grid.querySelectorAll('button[data-d]'), function (b) {
+      var d = b.getAttribute('data-d').split(',').map(Number);
+      if (d[0] === 0 && d[1] === 0) return;
+      b.onclick = function () { onMove(d[0], d[1]); };
+      if (opts.hold) {
+        var rep = null;
+        b.addEventListener('touchstart', function (e) { e.preventDefault(); onMove(d[0], d[1]); rep = setInterval(function () { onMove(d[0], d[1]); }, 180); }, { passive: false });
+        b.addEventListener('touchend', function () { clearInterval(rep); });
+        b.addEventListener('touchcancel', function () { clearInterval(rep); });
+      }
+    });
+    return wrap;
+  }
+
+  /* 摇杆 */
+  var base = document.createElement('div');
+  base.className = 'stick';
+  var knob = document.createElement('div');
+  knob.className = 'knob';
+  base.appendChild(knob);
+  wrap.appendChild(base);
+  var timer = null, cur = [0, 0], active = false;
+
+  function dirFrom(x, y) {
+    var r = base.getBoundingClientRect();
+    var cx = x - (r.left + r.width / 2), cy = y - (r.top + r.height / 2);
+    if (Math.max(Math.abs(cx), Math.abs(cy)) < 12) return null;
+    return Math.abs(cx) > Math.abs(cy) ? [cx > 0 ? 1 : -1, 0] : [0, cy > 0 ? 1 : -1];
+  }
+  function move(e) {
+    var p = e.touches ? e.touches[0] : e;
+    var r = base.getBoundingClientRect(), half = r.width / 2;
+    var cx = Math.max(-half, Math.min(half, p.clientX - (r.left + half)));
+    var cy = Math.max(-half, Math.min(half, p.clientY - (r.top + half)));
+    knob.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+    cur = dirFrom(p.clientX, p.clientY) || [0, 0];
+  }
+  function start(e) {
+    active = true; e.preventDefault(); move(e);
+    clearInterval(timer);
+    timer = setInterval(function () { if (active && (cur[0] || cur[1])) onMove(cur[0], cur[1]); }, 170);
+    if (cur[0] || cur[1]) onMove(cur[0], cur[1]);
+  }
+  function end() {
+    active = false; clearInterval(timer); knob.style.transform = 'translate(0,0)'; cur = [0, 0];
+  }
+  base.addEventListener('touchstart', start, { passive: false });
+  base.addEventListener('touchmove', function (e) { e.preventDefault(); move(e); }, { passive: false });
+  base.addEventListener('touchend', end);
+  base.addEventListener('touchcancel', end);
+  base.addEventListener('mousedown', start);
+  window.addEventListener('mousemove', function (e) { if (active) move(e); });
+  window.addEventListener('mouseup', end);
+  return wrap;
+}
+</script>
+<script>
+/* ============ 棋类：国际象棋 ============ */
+reg({ id: 'chess', name: '国际象棋', emo: '♞', tag: '棋类', desc: '标准走法 + 电脑对战',
+  start: function (ctx) {
+    var b = ctx.body, N = 8, size = Math.min(350, window.innerWidth - 40), cell = size / N;
+    var cv = canvasIn(b, size, size), g = cv.getContext('2d');
+    var tip = noteBox(b, '你执白棋（下方），点起子再点落点。目标：将死对方王。');
+
+    var GLYPH = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙' };
+    var board, turn, sel, legal, over, moved;
+
+    function init() {
+      board = [];
+      var back = 'RNBQKBNR';
+      for (var i4 = 0; i4 < 8; i4++) board.push({ t: back[i4], c: 1 });   /* 黑：顶行 */
+      for (var i3 = 0; i3 < 8; i3++) board.push({ t: 'P', c: 1 });
+      for (var i2 = 0; i2 < 32; i2++) board.push(null);
+      for (var i = 0; i < 8; i++) board.push({ t: 'P', c: 0 });            /* 白：底行 */
+      for (var i5 = 0; i5 < 8; i5++) board.push({ t: back[i5], c: 0 });
+      turn = 0; sel = -1; legal = []; over = false; moved = {};
+    }
+
+    function at(x, y) { return (y >= 0 && y < 8 && x >= 0 && x < 8) ? board[y * 8 + x] : undefined; }
+    function inBoard(x, y) { return x >= 0 && y >= 0 && x < 8 && y < 8; }
+
+    /* 生成伪合法走法 [from,to,flag] */
+    function pseudo(side) {
+      var out = [];
+      for (var i = 0; i < 64; i++) {
+        var p = board[i]; if (!p || p.c !== side) continue;
+        var x = i % 8, y = (i / 8) | 0;
+        var push = function (nx, ny) {
+          if (!inBoard(nx, ny)) return false;
+          var q = board[ny * 8 + nx];
+          if (q && q.c === side) return false;
+          out.push([i, ny * 8 + nx, '']);
+          return !q;
+        };
+        if (p.t === 'P') {
+          var dir = side === 0 ? -1 : 1;
+          var one = [x, y + dir];
+          if (inBoard(one[0], one[1]) && !board[one[1] * 8 + one[0]]) {
+            out.push([i, one[1] * 8 + one[0], (side === 0 ? one[1] === 0 : one[1] === 7) ? 'Q' : '']);
+            if (!moved[i] && inBoard(x, y + 2 * dir) && !board[(y + 2 * dir) * 8 + x]) out.push([i, (y + 2 * dir) * 8 + x, '']);
+          }
+          [[-1, dir], [1, dir]].forEach(function (d) {
+            var nx = x + d[0], ny = y + d[1];
+            if (!inBoard(nx, ny)) return;
+            var q2 = board[ny * 8 + nx];
+            if (q2 && q2.c !== side) out.push([i, ny * 8 + nx, '']);
+          });
+        } else if (p.t === 'N') {
+          [[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]].forEach(function (d) { push(x + d[0], y + d[1]); });
+        } else if (p.t === 'K') {
+          [[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]].forEach(function (d) { push(x + d[0], y + d[1]); });
+        } else if (p.t === 'B' || p.t === 'R' || p.t === 'Q') {
+          var dirs = [];
+          if (p.t !== 'R') dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
+          if (p.t !== 'B') dirs.push([1,0],[-1,0],[0,1],[0,-1]);
+          dirs.forEach(function (d) {
+            for (var k = 1; k < 8; k++) {
+              var nx = x + d[0] * k, ny = y + d[1] * k;
+              if (!inBoard(nx, ny)) break;
+              var q3 = board[ny * 8 + nx];
+              if (q3) { if (q3.c !== side) out.push([i, ny * 8 + nx, '']); break; }
+              out.push([i, ny * 8 + nx, '']);
+            }
+          });
+        }
+      }
+      return out;
+    }
+
+    function apply(mv) {
+      var f = mv[0], t = mv[1], promo = mv[2];
+      board[t] = board[f]; board[f] = null;
+      if (promo) board[t] = { t: promo, c: board[t].c };
+      moved[t] = 1; moved[f] = 1;
+    }
+    function doMove(mv) { apply(mv); }
+    function undoTemp() {}
+
+    function kingPos(side) {
+      for (var i = 0; i < 64; i++) if (board[i] && board[i].t === 'K' && board[i].c === side) return i;
+      return -1;
+    }
+    /* 用伪走法判断某格是否被对方攻击 */
+    function attacked(side, idx) {
+      var ps = pseudo(1 - side);
+      return ps.some(function (m) { return m[1] === idx; });
+    }
+    function inCheck(side) {
+      var kp = kingPos(side);
+      return kp >= 0 && attacked(side, kp);
+    }
+    function legalMoves(side) {
+      return pseudo(side).filter(function (mv) {
+        var save = board.slice(), tf = board[mv[1]];
+        apply(mv);
+        var bad = inCheck(side);
+        board = save;
+        return !bad;
+      });
+    }
+    function mate(side) { return inCheck(side) && legalMoves(side).length === 0; }
+
+    function value(p) { return { P: 1, N: 3, B: 3.2, R: 5, Q: 9, K: 0 }[p.t]; }
+
+    function evalBoard(side) {
+      var s = 0;
+      for (var i = 0; i < 64; i++) {
+        var p = board[i]; if (!p) continue;
+        var v = value(p);
+        var cy = (i / 8) | 0, cx = i % 8;
+        if (p.t === 'P') v += (p.c === 0 ? (6 - cy) : (cy - 1)) * 0.06;
+        v += (3.5 - Math.abs(3.5 - cx)) * 0.02;
+        s += p.c === side ? v : -v;
+      }
+      return s;
+    }
+
+    function aiMove() {
+      var side = 1;
+      var ms = legalMoves(side), best = null, bs = -1e9;
+      ms.forEach(function (mv) {
+        var save = board.slice(), savedMoved = JSON.parse(JSON.stringify(moved));
+        apply(mv);
+        var sc = evalBoard(side);
+        if (mate(0)) sc += 500;
+        else if (inCheck(0)) sc += 3;
+        sc += Math.random() * 0.4;
+        board = save; moved = savedMoved;
+        if (sc > bs) { bs = sc; best = mv; }
+      });
+      return best;
+    }
+
+    function draw() {
+      for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) {
+        g.fillStyle = ((x + y) % 2) ? '#c9b8a8' : '#f5efe6';
+        g.fillRect(x * cell, y * cell, cell, cell);
+        if (legal.some(function (m) { return m[1] === y * 8 + x; })) {
+          g.fillStyle = 'rgba(80,160,110,.35)';
+          g.fillRect(x * cell, y * cell, cell, cell);
+        }
+      }
+      if (sel >= 0) { g.strokeStyle = '#7b5bd6'; g.lineWidth = 3; g.strokeRect((sel % 8) * cell + 1, ((sel / 8) | 0) * cell + 1, cell - 2, cell - 2); }
+      for (var i = 0; i < 64; i++) {
+        var p = board[i]; if (!p) continue;
+        var cx = (i % 8) * cell + cell / 2, cy = ((i / 8) | 0) * cell + cell / 2;
+        g.font = Math.round(cell * 0.72) + 'px "Apple Symbols",serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = p.c === 0 ? '#ffffff' : '#2b2138';
+        if (p.c === 0) { g.strokeStyle = '#5a4a6a'; g.lineWidth = 1.2; }
+        g.fillText(GLYPH[p.t], cx, cy + 1);
+        if (p.c === 0) g.strokeText(GLYPH[p.t], cx, cy + 1);
+      }
+    }
+
+    function say(t) { tip.textContent = t; ctx.info(t); }
+    function afterMove(bySide) {
+      draw();
+      if (mate(1 - bySide)) {
+        over = true;
+        if (bySide === 0) { say('将死对方，你赢了！'); ctx.coin(); ctx.score(100); }
+        else { say('被将死了，再来一局。'); ctx.score(0); }
+        return true;
+      }
+      if (inCheck(1 - bySide)) say(bySide === 0 ? '将军！' : '你的王被将军了！');
+      else say(bySide === 0 ? '轮到电脑' : '轮到你走');
+      return false;
+    }
+
+    cv.onclick = function (e) {
+      if (over || turn !== 0) return;
+      var r = cv.getBoundingClientRect();
+      var x = Math.floor((e.clientX - r.left) / r.width * size / cell), y = Math.floor((e.clientY - r.top) / r.height * size / cell);
+      var i = y * 8 + x;
+      if (sel < 0) {
+        var p = board[i];
+        if (!p || p.c !== 0) return;
+        sel = i; legal = legalMoves(0).filter(function (m) { return m[0] === i; });
+        draw(); return;
+      }
+      var mv = legal.filter(function (m) { return m[1] === i; })[0];
+      if (!mv) { sel = -1; legal = []; draw(); return; }
+      doMove(mv); sel = -1; legal = [];
+      turn = 1;
+      if (afterMove(0)) return;
+      setTimeout(function () {
+        var am = aiMove();
+        if (!am) { over = true; tip.textContent = '电脑无棋可走，和棋。'; return; }
+        doMove(am); turn = 0; afterMove(1);
+      }, 320);
+    };
+
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () { init(); sel = -1; legal = []; say('你执白，先走。'); draw(); }));
+    noteBox(b, '规则：马走日、象走斜、后全能、兵首步可走两格。将死即胜；目前未做王车易位与吃过路兵，其余走法已校验（不能自己送将）。');
+    init(); draw();
+  } });
+</script>
+<script>
+/* ============ 经营：超市 ============ */
+reg({ id: 'market', name: '经营超市', emo: '🛒', tag: '模拟经营', desc: '进货、定价、按天盈利',
+  start: function (ctx) {
+    var b = ctx.body;
+    var s = { day: 1, cash: 500, stock: 4, price: 8, staff: 1, storage: 20, sold: 0, debt: 0 };
+    var panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var ops = document.createElement('div'); ops.className = 'grid'; b.appendChild(ops);
+    var tip = noteBox(b, '成本 4 元/件，你定价越高卖得越少。人多时收银会排队——雇人可提速。');
+
+    function demand() {
+      var base = 14 + s.staff * 6;
+      var factor = Math.max(0.2, 1 - (s.price - 8) / 14);
+      return Math.round(base * factor * (0.8 + Math.random() * 0.5));
+    }
+    function render(msg) {
+      panel.innerHTML =
+        '<div class="kv"><span>第几天</span><b>' + s.day + '</b></div>' +
+        '<div class="kv"><span>现金</span><b>💰 ' + s.cash + '</b></div>' +
+        '<div class="kv"><span>库存 / 仓库</span><b>' + s.stock + ' / ' + s.storage + '</b></div>' +
+        '<div class="kv"><span>售价</div><b>' + s.price + ' 元</b></div>' +
+        '<div class="kv"><span>员工</span><b>' + s.staff + ' 人</b></div>' +
+        '<div class="kv"><span>累计卖出</span><b>' + s.sold + ' 件</b></div>' +
+        (msg ? '<div class="note">' + msg + '</div>' : '');
+      ops.innerHTML = '';
+      var list = [
+        { n: '🛍️ 进货 5 件（20 元）', f: function () { if (s.stock + 5 > s.storage) return '仓库放不下'; if (s.cash < 20) return '钱不够'; s.cash -= 20; s.stock += 5; return '进 5 件货'; } },
+        { n: '📈 涨价 1 元', f: function () { s.price++; return '标价 ' + s.price + ' 元'; } },
+        { n: '📉 降价 1 元', f: function () { s.price = Math.max(3, s.price - 1); return '标价 ' + s.price + ' 元'; } },
+        { n: '👥 雇一名员工（200 元）', f: function () { if (s.cash < 200) return '钱不够'; s.cash -= 200; s.staff++; return '多一个人手'; } },
+        { n: '📦 扩建仓库（150 元）', f: function () { if (s.cash < 150) return '钱不够'; s.cash -= 150; s.storage += 10; return '仓库 +10'; } },
+        { n: '🏪 开店营业（过一天）', f: function () { return null; } }
+      ];
+      list.forEach(function (it) {
+        var d = document.createElement('div');
+        d.className = 'item'; d.innerHTML = '<i>' + it.n.split(' ')[0] + '</i>' + it.n.split(' ').slice(1).join(' ') + '<em>›</em>';
+        d.onclick = function () {
+          if (it.f === list[5].f) { runDay(); return; }
+          var r = it.f(); render(r);
+        };
+        ops.appendChild(d);
+      });
+      if (s.cash > 3000) { ctx.coin(80); ctx.score(s.cash); }
+    }
+    function runDay() {
+      var want = demand();
+      var sell = Math.min(want, s.stock, s.staff * 12);
+      s.stock -= sell; s.sold += sell;
+      var income = sell * s.price;
+      var cost = s.staff * 15;
+      s.cash += income - cost; s.day++;
+      if (s.cash < 0) { s.cash = 0; s.debt += 1; }
+      render('今天卖了 ' + sell + ' 件，收入 ' + income + ' 元，工资支出 ' + cost + ' 元。');
+    }
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () {
+      s = { day: 1, cash: 500, stock: 4, price: 8, staff: 1, storage: 20, sold: 0, debt: 0 };
+      render('新开张。');
+    }));
+    render('刚开张，架子是空的。');
+  } });
+
+/* ============ 经营：学校 ============ */
+reg({ id: 'school', name: '经营学校', emo: '🏫', tag: '模拟经营', desc: '招老师、盖教室、收学费',
+  start: function (ctx) {
+    var b = ctx.body;
+    var s = { day: 1, cash: 800, rooms: 2, teachers: 2, students: 0, fee: 120, fame: 30 };
+    var panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var ops = document.createElement('div'); ops.className = 'grid'; b.appendChild(ops);
+    var tip = noteBox(b, '一个教室容 20 人、配 1 位老师；学费越高名气掉得越快。');
+    function cap() { return Math.min(s.rooms, s.teachers) * 20; }
+    function render(msg) {
+      panel.innerHTML =
+        '<div class="kv"><span>第几天</span><b>' + s.day + '</b></div>' +
+        '<div class="kv"><span>现金</span><b>💰 ' + s.cash + '</b></div>' +
+        '<div class="kv"><span>教室 / 老师</span><b>' + s.rooms + ' / ' + s.teachers + '</b></div>' +
+        '<div class="kv"><span>学生 / 容量</span><b>' + s.students + ' / ' + cap() + '</b></div>' +
+        '<div class="kv"><span>学费</span><b>' + s.fee + ' 元/学期</b></div>' +
+        '<div class="kv"><span>名气</span><b>' + Math.round(s.fame) + '</b></div>' +
+        (msg ? '<div class="note">' + msg + '</div>' : '');
+      ops.innerHTML = '';
+      [
+        ['🏗️ 盖教室（400 元）', function () { if (s.cash < 400) return '钱不够'; s.cash -= 400; s.rooms++; return '多一间教室'; }],
+        ['👩‍🏫 聘老师（300 元）', function () { if (s.cash < 300) return '钱不够'; s.cash -= 300; s.teachers++; return '来了一位老师'; }],
+        ['🎓 招生（过一天）', null],
+        ['💲 学费 +20', function () { s.fee += 20; s.fame -= 4; return '学费 ' + s.fee + ' 元'; }],
+        ['💲 学费 -20', function () { s.fee = Math.max(20, s.fee - 20); s.fame += 4; return '学费 ' + s.fee + ' 元'; }]
+      ].forEach(function (it) {
+        var d = document.createElement('div');
+        d.className = 'item'; d.innerHTML = '<i>' + it[0].split(' ')[0] + '</i>' + it[0].split(' ').slice(1).join(' ') + '<em>›</em>';
+        d.onclick = function () {
+          if (!it[1]) { day(); return; }
+          render(it[1]());
+        };
+        ops.appendChild(d);
+      });
+      if (s.students >= 200) { ctx.coin(80); ctx.score(s.students); }
+    }
+    function day() {
+      var want = Math.round((cap() - s.students) * (0.3 + s.fame / 200) + 2);
+      want = Math.max(0, Math.min(want, cap() - s.students));
+      s.students += want;
+      var income = Math.round(s.students * s.fee / 6);
+      var cost = s.teachers * 40 + s.rooms * 20;
+      s.cash += income - cost; s.day++;
+      s.fame = Math.max(0, Math.min(100, s.fame + (want > 5 ? 2 : -1)));
+      render('新招 ' + want + ' 人，学费收入 ' + income + ' 元，开支 ' + cost + ' 元。');
+    }
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('重开', 'pri', function () {
+      s = { day: 1, cash: 800, rooms: 2, teachers: 2, students: 0, fee: 120, fame: 30 };
+      render('新学校开张。');
+    }));
+    render('两间教室、两位老师，等第一批学生。');
+  } });
+
+/* ============ 经营：商场 ============ */
+reg({ id: 'mall', name: '经营商场', emo: '🏬', tag: '模拟经营', desc: '铺位租出去，收租金',
+  start: function (ctx) {
+    var b = ctx.body, N = 9;
+    var CATS = [
+      { n: '空铺', e: '⬜', rent: 0 },
+      { n: '餐饮', e: '🍜', rent: 160, pop: 6 },
+      { n: '服饰', e: '👕', rent: 120, pop: 4 },
+      { n: '影院', e: '🎬', rent: 260, pop: 10 },
+      { n: '超市', e: '🛒', rent: 200, pop: 8 }
+    ];
+    var slots = [], day = 1, cash = 1200, guests = 0, cur = 1;
+    var panel = document.createElement('div'); panel.className = 'panel'; b.appendChild(panel);
+    var grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px'; panel.appendChild(grid);
+    var tip = noteBox(b, '点空铺放进当前选中的业态；影院/超市吸引人流，餐饮服饰吃人流。');
+    var selBar = document.createElement('div'); selBar.className = 'bar'; b.insertBefore(selBar, tip);
+    for (var i = 0; i < N; i++) slots.push(0);
+    function draw() {
+      panel.innerHTML = '<div class="kv"><span>第几天</span><b>' + day + '</b></div>' +
+        '<div class="kv"><span>现金</span><b>💰 ' + cash + '</b></div>' +
+        '<div class="kv"><span>今日客流</span><b>' + guests + '</b></div>';
+      panel.appendChild(grid);
+      grid.innerHTML = '';
+      slots.forEach(function (v, i2) {
+        var d = document.createElement('div');
+        d.style.cssText = 'height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;background:' + (v ? '#eef4ff' : '#f1edf8');
+        d.textContent = CATS[v].e;
+        d.onclick = function () {
+          if (slots[i2]) { var back = Math.round(CATS[slots[i2]].rent * 0.3); cash += back; slots[i2] = 0; toast('退铺，押金退回 ' + back); draw(); return; }
+          if (cur === 0) return;
+          var cost = Math.round(CATS[cur].rent * 1.2);
+          if (cash < cost) { toast('装修钱不够'); return; }
+          cash -= cost; slots[i2] = cur; draw();
+        };
+        grid.appendChild(d);
+      });
+      selBar.innerHTML = '';
+      CATS.forEach(function (c, idx) {
+        if (!idx) return;
+        selBar.appendChild(mkBtn((cur === idx ? '✓ ' : '') + c.e + ' ' + c.n + ' 装修' + Math.round(c.rent * 1.2), cur === idx ? 'pri' : '', function () { cur = idx; draw(); }));
+      });
+    }
+    function nextDay() {
+      var pop = 0, rent = 0;
+      slots.forEach(function (v) { if (v) { pop += CATS[v].pop; rent += CATS[v].rent; } });
+      guests = pop * 10 + Math.round(Math.random() * 20);
+      var salesShare = Math.round(guests * 1.2);
+      cash += rent + salesShare - 60;
+      day++;
+      if (cash < 0) cash = 0;
+      draw();
+      tip.textContent = '今天客流 ' + guests + ' 人，租金 +分成共进账 ' + (rent + salesShare) + ' 元（水电 60）。';
+      if (cash > 5000) { ctx.coin(80); ctx.score(cash); }
+    }
+    var bar = barBox(b);
+    bar.appendChild(mkBtn('开门营业（过一天）', 'pri', nextDay));
+    bar.appendChild(mkBtn('重开', '', function () { slots = []; for (var k = 0; k < N; k++) slots.push(0); day = 1; cash = 1200; guests = 0; cur = 1; draw(); }));
+    draw();
+  } });
+</script>
+<script>
+/* ============ 启动 ============ */
+paintCoin();
+document.getElementById('hdNick').textContent = nick();
+renderHome();
+
+/* 首次进入：起名（自定义弹层，不用原生 prompt） */
+if (!NICK) {
+  setTimeout(function () {
+    var ov = document.createElement('div');
+    ov.className = 'mask on';
+    ov.innerHTML = '<div class="dlg"><h2>起个名字</h2><p>2-10 个字，上全国榜时显示。只存在这台设备，随时能改。</p>' +
+      '<div class="row" style="margin-top:10px"><input id="nameIn" maxlength="10" placeholder="比如 阿豆"></div>' +
+      '<div class="bar"><button class="btn ghost" id="nameSkip">以后再起</button><button class="btn pri" id="nameOk">就叫这个</button></div></div>';
+    document.body.appendChild(ov);
+    var inp = ov.querySelector('#nameIn');
+    inp.focus();
+    function ok() {
+      var v = (inp.value || '').trim();
+      if (v.length < 2) { toast('至少 2 个字'); return; }
+      setNick(v.slice(0, 10));
+      ov.remove();
+      if (view === 'home') renderHome(); else renderMe();
+    }
+    ov.querySelector('#nameOk').onclick = ok;
+    ov.querySelector('#nameSkip').onclick = function () { ov.remove(); };
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok(); });
+  }, 400);
+}
+</script>
+</body>
+</html>

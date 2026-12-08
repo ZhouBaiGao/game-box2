@@ -1,0 +1,6 @@
+dist/
+build/
+*.apk
+*.zip
+*.jks
+.android/
